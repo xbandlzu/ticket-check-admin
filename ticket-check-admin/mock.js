@@ -153,9 +153,12 @@ window.MOCK = {
   objects: [
     { code:'OBJ-0001', name:'新年音乐会 12-20 19:30', type:'场次', project:'新年音乐会', session:'SE-012',
       staffGroups:['城市芭蕾舞团'], passThrough:'', status:'已编译', updated:'2026-12-10 14:22',
+      ticketMode:'限定',
+      ticketLimits:[{ tt:'TT-01', times:2 }, { tt:'TT-02', times:1 }, { tt:'TT-03', times:1 }, { tt:'TT-04', times:1 }, { tt:'TT-10', times:1 }],
       rules:[
-        { entrance:'E01', strategy:'S-004', round:'首次入场', limit:1, count:true, settle:true, vendorMode:'三方闸机按厂商去重只记1次' },
-        { entrance:'E03', strategy:'S-005', round:'内场复检', limit:2, count:true, settle:false }
+        { entrance:'E01', strategy:'S-004', round:'首次入场', limit:1, count:true, settle:true, vendorMode:'三方闸机按厂商去重只记1次', ticketMode:'不限', tickets:[] },
+        { entrance:'E03', strategy:'S-005', round:'内场复检', limit:2, count:true, settle:false, ticketMode:'限定', tickets:['TT-01', 'TT-10'] },
+        { entrance:'E03', strategy:'', round:'普通票复检', limit:1, count:true, settle:false, ticketMode:'限定', tickets:['TT-02', 'TT-04'] }
       ] },
     { code:'OBJ-0002', name:'新年音乐会 12-21 19:30', type:'场次', project:'新年音乐会', session:'SE-013',
       staffGroups:['城市芭蕾舞团'], passThrough:'', status:'已编译', updated:'2026-12-01 09:40',
@@ -165,6 +168,8 @@ window.MOCK = {
       rules:[{ entrance:'E02', strategy:'', round:'首次入场', limit:1, count:true, settle:true }] },
     { code:'OBJ-0004', name:'新年音乐会（项目级）', type:'项目', project:'新年音乐会', session:'',
       staffGroups:[], passThrough:'', status:'待编译', updated:'—',
+      ticketMode:'限定',
+      ticketLimits:[{ tt:'TT-01', times:2 }, { tt:'TT-02', times:1 }],
       rules:[{ entrance:'E01', strategy:'S-001', round:'全场通用', limit:1, count:true, settle:true, vendorMode:'三方闸机按厂商去重只记1次' }] },
     { code:'OBJ-0101', name:'舞剧团 · 全体演职人员', type:'演职人员', project:'新年音乐会', session:'',
       staffGroups:['城市芭蕾舞团'], passThrough:'', status:'已编译', updated:'2026-11-18 10:05',
@@ -195,6 +200,8 @@ window.MOCK = {
   ],
 
   sessions: [
+    { code:'SE-011', project:'新年音乐会', name:'12-17 19:30', hall:'大剧场-主厅', tickets:1200,
+      org:'保利票务系统', syncTime:'2026-12-01 10:20', syncStatus:'已处理' },
     { code:'SE-012', project:'新年音乐会', name:'12-20 19:30', hall:'大剧场-主厅', tickets:1200,
       org:'保利票务系统', syncTime:'2026-12-01 10:20', syncStatus:'已处理' },
     { code:'SE-013', project:'新年音乐会', name:'12-21 19:30', hall:'大剧场-主厅', tickets:1200,
@@ -211,27 +218,42 @@ window.MOCK = {
       org:'活动系统', syncTime:'2026-12-09 09:12', syncStatus:'待处理' }
   ],
 
-  /* 检票明细：票级视图。入口 / 设备 / 时间 / 次数 / 状态全部由通过记录聚合，票本身不存这些 */
+  /* 检票明细：票级视图，一行 = 一张票 × 一个场次（套票拆多行，各场独立核销）。
+     入口 / 设备 / 时间 / 次数 / 状态全部由通过记录聚合；票种 tt 决定本场限验几次。 */
   checkDetails: [
-    { order:'26112011013', phone:'13777650542', project:'新年音乐会', session:'SE-012', zone:'A 区', floor:'1F', row:'1 排', seat:'1 座', tn:'T-88012', price:'¥380', realname:'实名', name:'张伟', cert:'4401**********1234' },
-    { order:'26082110130', phone:'13501006197', project:'新年音乐会', session:'SE-012', zone:'A 区', floor:'1F', row:'2 排', seat:'5 座', tn:'T-88015', price:'¥280', realname:'实名', name:'李娜', cert:'3101**********8821' },
-    { order:'26072110135', phone:'13798318796', project:'新年音乐会', session:'SE-012', zone:'B 区', floor:'1F', row:'3 排', seat:'7 座', tn:'T-88020', price:'¥280', realname:'非实名', name:'—', cert:'—' },
-    { order:'26072110523', phone:'13787759999', project:'新年音乐会', session:'SE-012', zone:'A 区', floor:'1F', row:'1 排', seat:'2 座', tn:'T-88021', price:'¥380', realname:'实名', name:'王强', cert:'4401**********5512' },
-    { order:'26126140358', phone:'—', project:'新年音乐会', session:'SE-012', zone:'C 区', floor:'2F', row:'5 排', seat:'9 座', tn:'T-88030', price:'¥180', realname:'非实名', name:'—', cert:'—' },
-    { order:'26126141212', phone:'13600001111', project:'新年音乐会', session:'SE-013', zone:'A 区', floor:'1F', row:'2 排', seat:'8 座', tn:'T-88101', price:'¥380', realname:'实名', name:'赵敏', cert:'1101**********2233' },
-    { order:'26126108882', phone:'13600002222', project:'新年音乐会', session:'SE-013', zone:'B 区', floor:'1F', row:'4 排', seat:'3 座', tn:'T-88102', price:'¥280', realname:'非实名', name:'—', cert:'—' },
-    { order:'26126209991', phone:'13600003333', project:'新年音乐会', session:'SE-014', zone:'A 区', floor:'1F', row:'3 排', seat:'4 座', tn:'T-88201', price:'¥380', realname:'实名', name:'陈静', cert:'3201**********4455' },
-    { order:'26126209001', phone:'13600004444', project:'天鹅湖', session:'SE-020', zone:'C 区', floor:'2F', row:'6 排', seat:'2 座', tn:'T-88301', price:'¥280', realname:'非实名', name:'—', cert:'—' },
-    { order:'26126209002', phone:'13600005555', project:'天鹅湖', session:'SE-020', zone:'C 区', floor:'2F', row:'6 排', seat:'3 座', tn:'T-88302', price:'¥280', realname:'实名', name:'刘洋', cert:'4401**********6677' },
-    { order:'26126209003', phone:'13600006666', project:'天鹅湖', session:'SE-020', zone:'A 区', floor:'1F', row:'1 排', seat:'6 座', tn:'T-88303', price:'¥880', realname:'实名', name:'孙丽', cert:'4401**********8899' },
-    { order:'26126209004', phone:'—', project:'天鹅湖', session:'SE-020', zone:'C 区', floor:'2F', row:'7 排', seat:'1 座', tn:'T-88304', price:'¥180', realname:'非实名', name:'—', cert:'—' }
+    { order:'26112011013', phone:'13777650542', project:'新年音乐会', session:'SE-012', tt:'TT-01', zone:'A 区', floor:'1F', row:'1 排', seat:'1 座', tn:'T-88012', price:'¥880', realname:'实名', name:'张伟', cert:'4401**********1234' },
+    { order:'26082110130', phone:'13501006197', project:'新年音乐会', session:'SE-012', tt:'TT-04', zone:'A 区', floor:'1F', row:'2 排', seat:'5 座', tn:'T-88015', price:'¥280', realname:'实名', name:'李娜', cert:'3101**********8821' },
+    { order:'26072110135', phone:'13798318796', project:'新年音乐会', session:'SE-012', tt:'TT-04', zone:'B 区', floor:'1F', row:'3 排', seat:'7 座', tn:'T-88020', price:'¥280', realname:'非实名', name:'—', cert:'—' },
+    { order:'26072110523', phone:'13787759999', project:'新年音乐会', session:'SE-012', tt:'TT-02', zone:'A 区', floor:'1F', row:'1 排', seat:'2 座', tn:'T-88021', price:'¥380', realname:'实名', name:'王强', cert:'4401**********5512' },
+    { order:'26126140358', phone:'—', project:'新年音乐会', session:'SE-012', tt:'TT-03', zone:'C 区', floor:'2F', row:'5 排', seat:'9 座', tn:'T-88030', price:'¥180', realname:'非实名', name:'—', cert:'—' },
+    { order:'26126141212', phone:'13600001111', project:'新年音乐会', session:'SE-013', tt:'TT-12', zone:'A 区', floor:'1F', row:'2 排', seat:'8 座', tn:'T-88101', price:'¥380', realname:'实名', name:'赵敏', cert:'1101**********2233' },
+    { order:'26126108882', phone:'13600002222', project:'新年音乐会', session:'SE-013', tt:'TT-12', zone:'B 区', floor:'1F', row:'4 排', seat:'3 座', tn:'T-88102', price:'¥280', realname:'非实名', name:'—', cert:'—' },
+    { order:'26126209991', phone:'13600003333', project:'新年音乐会', session:'SE-014', tt:'TT-13', zone:'A 区', floor:'1F', row:'3 排', seat:'4 座', tn:'T-88201', price:'¥380', realname:'实名', name:'陈静', cert:'3201**********4455' },
+    { order:'26126209001', phone:'13600004444', project:'天鹅湖', session:'SE-020', tt:'TT-15', zone:'C 区', floor:'2F', row:'6 排', seat:'2 座', tn:'T-88301', price:'¥280', realname:'非实名', name:'—', cert:'—' },
+    { order:'26126209002', phone:'13600005555', project:'天鹅湖', session:'SE-020', tt:'TT-15', zone:'C 区', floor:'2F', row:'6 排', seat:'3 座', tn:'T-88302', price:'¥280', realname:'实名', name:'刘洋', cert:'4401**********6677' },
+    { order:'26126209003', phone:'13600006666', project:'天鹅湖', session:'SE-020', tt:'TT-14', zone:'A 区', floor:'1F', row:'1 排', seat:'6 座', tn:'T-88303', price:'¥880', realname:'实名', name:'孙丽', cert:'4401**********8899' },
+    { order:'26126209004', phone:'—', project:'天鹅湖', session:'SE-020', tt:'TT-16', zone:'C 区', floor:'2F', row:'7 排', seat:'1 座', tn:'T-88304', price:'¥180', realname:'非实名', name:'—', cert:'—' },
+    { order:'26116209871', phone:'13600007777', project:'新年音乐会', session:'SE-011', tt:'TT-09', zone:'B 区', floor:'1F', row:'8 排', seat:'2 座', tn:'T-87901', price:'¥280', realname:'实名', name:'周涛', cert:'4401**********1122' },
+    { order:'26126150001', phone:'13600009999', project:'新年音乐会', session:'SE-012', tt:'TT-10', zone:'A 区', floor:'1F', row:'1 排', seat:'1 座', tn:'T-88401', price:'¥560', realname:'实名', name:'吴敏', cert:'4401**********3344' },
+    { order:'26126150001', phone:'13600009999', project:'新年音乐会', session:'SE-013', tt:'TT-10', zone:'A 区', floor:'1F', row:'1 排', seat:'1 座', tn:'T-88402', price:'¥560', realname:'实名', name:'吴敏', cert:'4401**********3344' },
+    { order:'26126150001', phone:'13600009999', project:'新年音乐会', session:'SE-014', tt:'TT-10', zone:'A 区', floor:'1F', row:'1 排', seat:'1 座', tn:'T-88403', price:'¥560', realname:'实名', name:'吴敏', cert:'4401**********3344' }
   ],
 
+  /* 票种：由票务系统随场次一起推送，本地只读。每票可验场次数量 = 这张票能核销几个场次（套票 = 场次数）。
+     类型字段是推送方自由文本，无法枚举，不落到本地字段。 */
   ticketTypes: [
-    { code:'TT-01', name:'VIP 票', session:'SE-012', sessions:'1 场', price:'¥880', quota:1, limit:2, kind:'单场票' },
-    { code:'TT-02', name:'普通票', session:'SE-012', sessions:'1 场', price:'¥380', quota:1, limit:1, kind:'单场票' },
-    { code:'TT-03', name:'学生票', session:'SE-012', sessions:'1 场', price:'¥180', quota:1, limit:1, kind:'单场票' },
-    { code:'TT-10', name:'新年套票（3 场）', session:'SE-012 / 013 / 014', sessions:'3 场', price:'¥1,680', quota:3, limit:1, kind:'固定套票' }
+    { code:'TT-01', name:'VIP 票', session:'SE-012', price:'¥880', quota:1 },
+    { code:'TT-02', name:'普通票', session:'SE-012', price:'¥380', quota:1 },
+    { code:'TT-03', name:'学生票', session:'SE-012', price:'¥180', quota:1 },
+    { code:'TT-04', name:'标准票', session:'SE-012', price:'¥280', quota:1 },
+    { code:'TT-10', name:'新年套票（3 场）', session:'SE-012 / 013 / 014', price:'¥1,680', quota:3 },
+    { code:'TT-09', name:'学生票', session:'SE-011', price:'¥280', quota:1 },
+    { code:'TT-11', name:'VIP 票', session:'SE-013', price:'¥880', quota:1 },
+    { code:'TT-12', name:'普通票', session:'SE-013', price:'¥380', quota:1 },
+    { code:'TT-13', name:'普通票', session:'SE-014', price:'¥380', quota:1 },
+    { code:'TT-14', name:'VIP 票', session:'SE-020', price:'¥880', quota:1 },
+    { code:'TT-15', name:'普通票', session:'SE-020', price:'¥280', quota:1 },
+    { code:'TT-16', name:'学生票', session:'SE-020', price:'¥180', quota:1 }
   ],
 
   staffCompanies: [
@@ -359,7 +381,11 @@ window.MOCK = {
       name:'李伟' },
     { id:'R-1016', time:'2026-12-20 16:02:31', device:'PDA-022', entrance:'后台过机点', credType:'票码',
       cred:'T-00000', identity:'普通过机', object:'OBJ-0201', round:'—', result:'拒绝', settle:'—', operator:'赵强',
-      name:'—' }
+      name:'—' },
+    { id:'R-1017', time:'2026-12-20 19:22:18', device:'GT-A01', entrance:'东入口', credType:'票码',
+      cred:'T-88401', identity:'票', object:'OBJ-0001', round:'首次入场', result:'通过', settle:'ST-1220-0004', operator:'张强' },
+    { id:'R-1018', time:'2026-12-21 19:09:44', device:'GT-A01', entrance:'东入口', credType:'票码',
+      cred:'T-88402', identity:'票', object:'OBJ-0002', round:'首次入场', result:'通过', settle:'ST-1221-0002', operator:'王志' }
   ]
 };
 
