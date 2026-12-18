@@ -15,7 +15,7 @@
 <body>
 <div class="page">
   <div class="title">检票中台 · 三层判定链（七步执行）</div>
-  <div class="sub">七步与刷证模拟一致；三层收敛：事项 → 入口规则 → 策略，规则不叠加，只执行命中的那一个事项；账号只在手机端校验，入口设备不受账号限制</div>
+  <div class="sub">七步与刷证模拟一致；三层收敛：事项 → 入口规则 → 策略，规则不叠加，只执行命中的那一个事项；账号只在手机端校验，入口设备不受账号限制；第 7 步一场只结算一次，复检与多入口重复刷不重复计费</div>
 <svg viewBox="0 0 920 318" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
@@ -61,11 +61,11 @@
   <text x="455" y="216" text-anchor="middle" font-size="14" font-weight="600" fill="#0F172A">时间窗校验</text>
   <text x="455" y="236" text-anchor="middle" font-size="12" fill="#64748B">开演前 / 后的可检窗口</text>
 
-  <rect x="575" y="192" width="200" height="60" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <rect x="575" y="192" width="320" height="60" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
   <circle cx="596" cy="212" r="11" fill="#16794C"/>
   <text x="596" y="216" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">7</text>
-  <text x="675" y="216" text-anchor="middle" font-size="14" font-weight="600" fill="#0F172A">次数与结算</text>
-  <text x="675" y="236" text-anchor="middle" font-size="12" fill="#64748B">入口总次数 · 三方口径</text>
+  <text x="735" y="216" text-anchor="middle" font-size="14" font-weight="600" fill="#0F172A">票种与次数结算</text>
+  <text x="735" y="236" text-anchor="middle" font-size="12" fill="#64748B">事项票种 · 入口票种 · 放行次数 · 可检总次数</text>
 
   <path d="M225 86 H245" fill="none" stroke="#64748B" stroke-width="1.3" marker-end="url(#ar)"/>
   <path d="M445 86 H465" fill="none" stroke="#64748B" stroke-width="1.3" marker-end="url(#ar)"/>
@@ -74,7 +74,7 @@
   <path d="M335 222 H355" fill="none" stroke="#64748B" stroke-width="1.3" marker-end="url(#ar)"/>
   <path d="M555 222 H575" fill="none" stroke="#64748B" stroke-width="1.3" marker-end="url(#ar)"/>
 
-  <text x="460" y="278" text-anchor="middle" font-size="12" fill="#64748B">1–4 命中事项、规则与策略；5–7 校验账号、时间窗与次数并结算</text>
+  <text x="460" y="278" text-anchor="middle" font-size="12" fill="#64748B">1–2 命中事项，3 收敛入口规则，4–5 解析策略与账号，6–7 校验时间窗与票种次数并结算</text>
   <text x="460" y="296" text-anchor="middle" font-size="12" fill="#B54708">策略限定账号却 0 个勾选：手机端谁都检不了，只能走入口设备</text>
 </svg>
 </div>
