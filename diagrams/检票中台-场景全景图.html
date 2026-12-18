@@ -48,7 +48,8 @@
         <div class="node"><b>凭证</b><span>票码 · 身份证</span></div><span class="ar">→</span>
         <div class="node dec"><b>事项匹配</b><span>场次优先 → 项目级兜底</span></div><span class="ar">→</span>
         <div class="node dec"><b>该入口有规则？</b><span>无 → 拒绝</span></div><span class="ar">→</span>
-        <div class="node dec"><b>时间窗 / 次数<br>套票多场命中</b><span>超时超次 → 拒绝</span></div><span class="ar">→</span>
+        <div class="node dec"><b>票种口径 / 放行次数</b><span>事项与入口票种 · 票种次数 · 入口总次数</span></div><span class="ar">→</span>
+        <div class="node dec"><b>时间窗 / 次数</b><span>套票多场独立 · 超时超次 → 拒绝</span></div><span class="ar">→</span>
         <div class="node yes"><b>放行 / 拒绝</b><span>回显拒绝原因</span></div><span class="ar">→</span>
         <div class="node"><b>写记录 + 计次</b><span>按规则决定结算号</span></div>
       </div>
@@ -118,7 +119,7 @@
       <div class="head"><b>数据回流</b><span>一个事件源，四张出口</span></div>
       <div class="flow">
         <div class="node"><b>设备通过记录</b><span>一次刷证一条 · 含操作账号</span></div><span class="ar">→</span>
-        <div class="node"><b>检票过机明细</b><span>入口 / 设备 / 次数</span></div>
+        <div class="node"><b>检票过机明细</b><span>场次明细 / 整票视图（已验 x / y 场）· 入口 / 设备 / 次数</span></div>
         <div class="node"><b>演职过机明细</b><span>核验规则</span></div>
         <div class="node"><b>普通过机明细</b><span>只记通行</span></div>
         <div class="node"><b>检票统计 / 结算报表</b><span>按票 · 按场次</span></div>
