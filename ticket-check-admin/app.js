@@ -76,6 +76,11 @@
     }).join('') + '</div>';
   }
 
+  /* 校验条：约束常驻展示（info 蓝 / warn 黄 / error 红），不靠 toast 一闪而过 */
+  function alertBar(msg, level) {
+    return msg ? '<div class="alert alert-' + (level || 'warn') + '">' + msg + '</div>' : '';
+  }
+
   function sect(tag, src, body, link) {
     return '<div class="sect"><div class="sect-head"><span class="sect-tag">' + esc(tag) + '</span>' +
       '<span class="sect-src">' + esc(src) + '</span>' +
@@ -213,18 +218,44 @@
   var modalAction = null;
   /* 入口表单编辑时待回填的设备编码（按编码前缀匹配，避免渠道切换后丢失选中） */
   var pendingDevSel = [];
+  var formKey = null;
   function openForm(key, title, action, opts) {
     opts = opts || {};
     var f = FORMS[key];
     if (!f) { toast('原型演示：该表单未定义'); return; }
+    formKey = key;
     modalAction = action || null;
     $('#modalTitle').textContent = title || f.title;
-    $('#modalBody').innerHTML = (opts.note ? '<div class="inline-note" style="margin-bottom:12px">' + esc(opts.note) + '</div>' : '') +
+    $('#modalBody').innerHTML = '<div id="formErr"></div>' +
+      (opts.note ? '<div class="inline-note" style="margin-bottom:12px">' + esc(opts.note) + '</div>' : '') +
       f.fields.map(function (fld) { return fieldHTML(fld, opts.data, opts.locked); }).join('');
     $('#modalMask').hidden = false;
     initFormDeps(key);
+    var fb = $('#modalBody');
+    if (fb) {
+      fb.oninput = function () { validateForm(); };
+      fb.onchange = function () { validateForm(); };
+    }
+    validateForm();
   }
-  function closeModal() { $('#modalMask').hidden = true; $('#modalMask').classList.remove('wide'); modalAction = null; }
+  /* 通用表单实时校验：必填项为空直接红条常驻，填好后自动消失；保存时同样拦住 */
+  function validateForm() {
+    if (!formKey) return [];
+    var f = FORMS[formKey];
+    var box = $('#formErr');
+    if (!f || !box) return [];
+    var errs = [];
+    f.fields.forEach(function (fld) {
+      if (!fld.req) return;
+      var el = $('#f_' + fld.k);
+      if (!el) return;
+      var v = (el.value || '').trim();
+      if (!v) errs.push((fld.l || fld.k) + '不能为空');
+    });
+    box.innerHTML = errs.length ? alertBar('<b>校验未通过</b>　' + errs.join('；'), 'error') : '';
+    return errs;
+  }
+  function closeModal() { $('#modalMask').hidden = true; $('#modalMask').classList.remove('wide'); modalAction = null; formKey = null; }
 
   function selectedKeys() {
     return $$('.rowSel').filter(function (c) { return c.checked; })
@@ -523,19 +554,6 @@
           hint: '限定了账号却一个都不勾，等于手机端谁都检不了，只能走入口设备检票。勾选只是把账号固化成本列表，机构后续新增账号不会自动获得权限；规则没指定策略、回落全局兜底时一律不判账号' }
       ]
     },
-    ticketType: {
-      title: '新增票种',
-      fields: [
-        { k: 'code', l: '票种编号', t: 'text', req: 1 },
-        { k: 'name', l: '票种名称', t: 'text', req: 1 },
-        { k: 'kind', l: '票种类型', t: 'radio', opts: ['单场票', '固定套票'] },
-        { k: 'session', l: '关联场次', t: 'text', req: 1, ph: '套票填多个场次编号，如 SE-012 / 013 / 014' },
-        { k: 'price', l: '售价', t: 'text', req: 1 },
-        { k: 'quota', l: '票内额度', t: 'text', req: 1, ph: '单场票 1，套票填场次数' },
-        { k: 'limit', l: '每场限验', t: 'text', req: 1, ph: '如 1 次',
-          hint: '同一个人在同一场次可核销的次数。VIP 可设 2 次（进出），普通票 1 次。次数归属票种，不再挂在策略上' }
-      ]
-    },
     company: {
       title: '新增演职公司',
       fields: [
@@ -673,15 +691,22 @@
           : '<span style="color:#B54708">限定但 0 个勾选 → 手机端不可检，只能用入口设备</span>';
       };
       var body = rs.length
-        ? '<div class="table-wrap"><table class="data"><thead><tr><th>入口</th><th>轮次</th><th>策略</th>' +
-          '<th>该入口可检总次数</th><th>计次方式</th><th>计入结算</th><th>可检账号</th></tr></thead><tbody>' +
+        ? '<div class="table-wrap"><table class="data"><thead><tr><th>入口</th><th>入口备注</th><th>策略</th>' +
+          '<th>该入口可检总次数</th><th>计次方式</th><th>计入结算</th><th>可检票种</th><th>可检账号</th></tr></thead><tbody>' +
           rs.map(function (x) {
             return '<tr><td>' + esc(entName(x.entrance)) + '</td><td>' + esc(x.round) + '</td>' +
               '<td class="mono">' + esc(x.strategy || '未指定 · 回落全局') + '</td>' +
               '<td>' + esc(x.limit) + ' 次</td><td>' + esc(ruleMode(x)) + '</td>' +
-              '<td>' + (x.settle ? '是' : '否') + '</td><td>' + accOf(x) + '</td></tr>';
+              '<td>' + (x.settle ? '是' : '否') + '</td>' +
+              '<td>' + (ruleTtMode(x) === '限定'
+                ? (x.tickets && x.tickets.length ? esc(x.tickets.map(ttLabel).join(' / '))
+                  : '<span style="color:#B54708">限定但 0 个勾选 → 该入口不检任何票种</span>')
+                : '不限票种') + '</td>' +
+              '<td>' + accOf(x) + '</td></tr>';
           }).join('') + '</tbody></table></div>'
         : '<div class="inline-note">尚未配置入口规则。一个入口一条规则，策略可被多条规则复用。</div>';
+      body += '<div class="inline-note" style="margin-top:10px">可通过票种与放行次数：' +
+        esc(ttLimText(obj)) + '。名单为空即不限票种，全部票种按入口规则的可检总次数放行。</div>';
       stratSect = sect('策略 · 入口规则',
         '来源：入口规则在「配置入口规则」维护 · 策略本身不分项目 / 场次；可检账号跟着策略走，不在规则上单独配，所以同一场次各入口共用同一份账号池' +
         (type === '项目' ? ' · 项目级事项只在某场次没有自己的检票事项时生效' : ' · 本场次有检票事项时不再看项目级事项'),
@@ -751,8 +776,74 @@
   function sessObjects(code) {
     return M.objects.filter(function (o) { return o.session === code; });
   }
+  /* 票种由票务系统随场次推送：一个票种可覆盖多场（套票），场次不存票种数 */
+  function ttSessions(tt) {
+    return String(tt.session || '').split('/').map(function (s) {
+      s = s.trim();
+      if (!s) return '';
+      return s.indexOf('SE-') === 0 ? s : 'SE-' + s;
+    }).filter(Boolean);
+  }
+  function sessTicketTypes(code) {
+    return M.ticketTypes.filter(function (t) { return ttSessions(t).indexOf(code) >= 0; });
+  }
+  /* 票内额度是「场次」口径：应等于票种实际覆盖的场次数，不符说明推送数据有问题 */
+  function ttQuotaOk(t) { return ttSessions(t).length === t.quota; }
+  function ttQuotaCell(t) {
+    var ok = ttQuotaOk(t);
+    return ok ? t.quota + ' 场'
+      : '<span class="pill pill-warn" title="每票可验场次数量与实际覆盖场次数不一致">' + t.quota + ' 场（不符）</span>';
+  }
+  /* 票种覆盖的场次对象：场次名称、时间、项目都从场次表反查，票种本身不存这些 */
+  function ttSessList(t) {
+    return ttSessions(t).map(function (c) {
+      return M.sessions.filter(function (s) { return s.code === c; })[0];
+    }).filter(Boolean);
+  }
+  function ttProject(t) {
+    var names = [];
+    ttSessList(t).forEach(function (s) { if (names.indexOf(s.project) < 0) names.push(s.project); });
+    return names.join(' / ') || '—';
+  }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function ttSessNames(t) {
+    return ttSessList(t).map(function (s) { return s.code + ' · ' + s.name; }).join('<br>') || '—';
+  }
+  function ttSessTimes(t) {
+    return ttSessList(t).map(function (s) {
+      var d = sessStart(s);
+      return d ? d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) +
+        ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) : '—';
+    }).join('<br>') || '—';
+  }
   function sessChecked(code) {
-    return M.checkDetails.filter(function (x) { return x.session === code && cdStatus(x) === '已检票'; }).length;
+    return M.checkDetails.filter(function (x) { return x.session === code && cdTimes(x) > 0; }).length;
+  }
+  /* 项目型事项可配的票种：本项目所有场次推送来的票种去重 */
+  function projTicketTypes(project) {
+    var codes = M.sessions.filter(function (s) { return s.project === project; })
+      .map(function (s) { return s.code; });
+    return M.ticketTypes.filter(function (t) {
+      return ttSessions(t).some(function (c) { return codes.indexOf(c) >= 0; });
+    });
+  }
+  /* 事项的票种限次：空 = 不限制票种，全部按入口规则次数放行 */
+  function objTicketLimits(obj) { return (obj && obj.ticketLimits) || []; }
+  /* 票种范围两档：不限票种 / 限定票种（限定则在名单里勾选，勾 0 个即该口径下谁都检不了） */
+  function objTtMode(obj) { return (obj && obj.ticketMode) || '不限'; }
+  function ruleTtMode(r) { return (r && r.ticketMode) || ((r && r.tickets && r.tickets.length) ? '限定' : '不限'); }
+  function ttLabel(code) {
+    var t = M.ticketTypes.filter(function (x) { return x.code === code; })[0];
+    return t ? t.code + ' ' + t.name : code;
+  }
+  function ttLimText(obj) {
+    if (objTtMode(obj) === '不限') return '不限票种';
+    var ls = objTicketLimits(obj);
+    if (!ls.length) return '限定票种但 0 个勾选（任何票种都检不了）';
+    return ls.map(function (l) {
+      var t = M.ticketTypes.filter(function (x) { return x.code === l.tt; })[0];
+      return (t ? t.name : l.tt) + ' ' + l.times + ' 次';
+    }).join(' / ');
   }
 
   /* 项目下的项目型对象：一套入口规则覆盖本项目全部场次 */
@@ -1101,7 +1192,7 @@
     filters: [
       { label: '类型', col: 1, options: ['手机', 'PDA', '闸机'] }
     ],
-    toolbarActions: '<button class="btn btn-primary" data-act="add" data-form="firmware">上传</button>',
+    toolbarActions: '<button class="btn btn-primary" data-act="add" data-form="firmware">上传版本</button>',
     cols: [
       { t: '版本号', k: 'ver', r: function (r) { return '<span class="mono">' + esc(r.ver) + '</span>'; } },
       { t: '类型', k: 'type' },
@@ -1201,8 +1292,8 @@
 
   /* 检票账号：手机端登录账号，权限不挂在账号上，而在策略的可检账号里 */
   PAGE.accounts = listPage({
-    title: '检票账号',
-    desc: '手机端检票账号与登录人，也是通过记录里的操作人。账号本身不带场次权限：能不能检某场，只看该场入口规则引用的策略——策略「不限账号」时任何账号都能检，「限定账号」时只有勾选的账号能检，限定了却一个都没勾则手机端谁都检不了、只能走入口设备。账号只在「策略列表 → 编辑策略 → 账号范围」改，这里只读反查。',
+    title: '检票账号列表',
+    desc: '手机端检票账号与登录人，也是通过记录里的操作人。账号自身的「启用 / 停用」在本页切换：停用后不能登录检票端，但历史记录与权限配置不受影响。账号不带场次权限：能不能检某场，只看该场入口规则引用的策略——「不限账号」任何账号都能检，「限定账号」只有勾选的账号能检，限定了却一个都没勾则手机端谁都检不了、只能走入口设备；这部分仍在「策略列表 → 编辑策略 → 账号范围」配。',
     rows: M.checkAccounts,
     placeholder: '搜索账号 / 姓名',
     filters: [{ label: '状态', col: 5, options: ['启用', '停用'] }],
@@ -1215,7 +1306,10 @@
         var objs = accObjects(r.account);
         return objs.length ? esc(objs.join(' / ')) : '<span style="color:var(--muted)">未限定（可检全部）</span>';
       } },
-      { t: '状态', k: 'status', r: function (r) { return pill(r.status); } }
+      { t: '状态', k: 'status', r: function (r) {
+        return pill(r.status) + '<button class="btn btn-sm" data-act="toggleAccount" data-key="' + esc(r.account) +
+          '" style="margin-left:6px">' + (r.status === '启用' ? '停用' : '启用') + '</button>';
+      } }
     ],
     detail: function (r) {
       var objs = accObjects(r.account);
@@ -1225,7 +1319,9 @@
         html: kv([['账号', r.account], ['姓名', r.name], ['所属机构', r.theater],
           ['可登录端', r.client], ['状态', r.status],
           ['可检事项', objs.length ? objs.join(' / ') : '未限定（除被别的策略限定的场次外都可检）']]) +
-          '<div class="inline-note" style="margin-top:14px">权限不挂在账号上。要调整，去「策略列表 → 编辑策略 → 账号范围」：选「限定账号」再勾人，场次型事项的规则引用该策略就是场次维度，项目级事项引用就是项目维度；规则没指定策略、回落全局兜底时不判账号。</div>'
+          '<div class="inline-note" style="margin-top:14px">账号的启用 / 停用只管能不能登录检票端；「能检哪些场次」不在账号上，去「策略列表 → 编辑策略 → 账号范围」配置：选「限定账号」再勾人，场次型事项的规则引用该策略就是场次维度，项目级事项引用就是项目维度；规则没指定策略、回落全局兜底时不判账号。</div>' +
+          '<button class="btn btn-sm" data-act="toggleAccount" data-key="' + esc(r.account) + '" style="margin-top:12px">' +
+          (r.status === '启用' ? '停用该账号' : '启用该账号') + '</button>'
       };
     }
   });
@@ -1438,12 +1534,19 @@
           hitObj ? 'ok' : 'bad'));
         if (!reject && !hitObj) reject = '该场次与所属项目都没有检票事项，没有放行依据';
 
-        /* 3 入口规则 */
-        var rule = hitObj ? (hitObj.rules || []).filter(function (r) { return r.entrance === ent.code; })[0] : null;
+        /* 3 入口规则：同一入口可多条，按票种名单命中（限定票种的优先，最后才是该入口的不限票种规则） */
+        var cdPick = M.checkDetails.filter(function (x) { return x.tn === tn; })[0];
+        var cands = hitObj ? (hitObj.rules || []).filter(function (r) { return r.entrance === ent.code; }) : [];
+        var rule = null;
+        if (cands.length) {
+          rule = cands.filter(function (r) {
+            return ruleTtMode(r) === '限定' && cdPick && (r.tickets || []).indexOf(cdPick.tt) >= 0;
+          })[0] || cands.filter(function (r) { return ruleTtMode(r) === '不限'; })[0] || cands[0];
+        }
         if (hitObj) {
           steps.push(step(3, '入口规则',
-            '在 ' + hitObj.code + ' 里找入口 ' + ent.code + '：' +
-            (rule ? '命中规则「' + rule.round + '」，可检 ' + rule.limit + ' 次，' +
+            '在 ' + hitObj.code + ' 里找入口 ' + ent.code + '（共 ' + cands.length + ' 条规则）：' +
+            (rule ? '命中规则「' + (rule.round || '未填备注') + '」，可检 ' + rule.limit + ' 次，' +
               (rule.count ? '计入次数' : '不计次数') + ' / ' + (rule.settle ? '计入结算' : '不计结算') + '。'
               : '该事项没有为这个入口配置规则。'),
             rule ? '规则命中，继续' : '该入口无规则 → 拒绝', rule ? 'ok' : 'bad'));
@@ -1507,22 +1610,53 @@
           steps.push(step(6, '时间窗校验', '缺少规则或场次开演时间，跳过。', '未执行', 'bad'));
         }
 
-        /* 7 次数 */
+        /* 7 次数：先看事项的票种名单 / 次数，再看入口规则次数，最后结算 */
         var passes = M.records.filter(function (r) {
           return r.cred === tn && r.result === '通过' && String(r.object || '').indexOf(hitObj ? hitObj.code : '@@') >= 0;
         }).length;
+        var cdRow = M.checkDetails.filter(function (x) { return x.tn === tn; })[0];
+        var lims7 = (hitObj && hitObj.ticketLimits) || [];
+        var ttNote = '', ttBlock = '';
+        if (cdRow && hitObj && objTtMode(hitObj) === '限定') {
+          if (!lims7.length) {
+            ttNote = '事项限定票种但一个都没勾 → 任何票种都检不了；';
+            ttBlock = '事项限定了票种但一个都没勾，任何票种都检不了';
+          } else {
+            var hitL = lims7.filter(function (l) { return l.tt === cdRow.tt; })[0];
+            if (!hitL) {
+              ttNote = '票种 ' + cdRow.tt + ' 不在事项允许的票种名单内 → 拒绝；';
+              ttBlock = '票种不在本事项允许通行的票种名单里';
+            } else {
+              ttNote = '票种 ' + cdRow.tt + ' 本场已放行 ' + passes + ' 次，事项配置 ' + hitL.times + ' 次/场；';
+              if (passes >= hitL.times) ttBlock = '本场该票种已达事项配置的放行次数（' + hitL.times + ' 次）';
+            }
+          }
+        } else if (cdRow) {
+          ttNote = '事项不限票种；';
+        }
+        if (cdRow && rule && ruleTtMode(rule) === '限定') {
+          var ruleTk = rule.tickets || [];
+          if (!ruleTk.length) {
+            ttNote += '该入口规则限定票种但未勾选任何票种 → 拒绝；';
+            ttBlock = ttBlock || '该入口限定了票种但一个都没勾，任何票种都检不了';
+          } else if (ruleTk.indexOf(cdRow.tt) < 0) {
+            ttNote += '该入口规则只检 ' + ruleTk.map(ttLabel).join(' / ') + '，本票种不在其中 → 拒绝；';
+            ttBlock = ttBlock || '票种不在该入口规则的可检票种内';
+          }
+        }
         if (rule) {
           var over = rule.count && passes >= rule.limit;
           steps.push(step(7, '次数与结算',
-            '这张票在 ' + hitObj.code + ' 上已有 ' + passes + ' 次通过记录，规则允许 ' + rule.limit + ' 次' +
+            ttNote + '这张票在 ' + hitObj.code + ' 上已有 ' + passes + ' 次通过记录，规则允许 ' + rule.limit + ' 次' +
             (rule.count ? '（计入次数）' : '（不计次数）') +
             (rule.count === false ? '；自有设备与三方闸机都不计入次数'
               : rule.vendorMode === '三方闸机按厂商去重只记1次' ? '；自有设备计入次数，三方闸机按厂商去重只算 1 次'
                 : rule.vendorMode === '三方闸机检票次数正常计入' ? '；自有设备与三方闸机都正常计入'
                   : '；自有设备计入次数，三方闸机不计入') +
             '；结算口径：' + (rule.settle ? '本次计入结算' : '本次不计入结算') + '。',
-            over ? '超出可检次数 → 拒绝' : (rule.settle ? '可放行，记录通行并计费' : '可放行，记录通行但不计费'),
-            over ? 'bad' : 'ok'));
+            ttBlock ? '超出票种限次 → 拒绝' : (over ? '超出可检次数 → 拒绝' : (rule.settle ? '可放行，记录通行并计费' : '可放行，记录通行但不计费')),
+            (ttBlock || over) ? 'bad' : 'ok'));
+          if (!reject && ttBlock) reject = ttBlock;
           if (!reject && over) reject = '已有 ' + passes + ' 次通过，超过该入口规则允许的 ' + rule.limit + ' 次';
           if (!reject) resultNote = rule.settle ? '放行后写入一条通过记录，并计入结算' : '放行后写入一条通过记录，不计入结算';
         } else {
@@ -1706,10 +1840,11 @@
       var src = (/[?&]src=(project|session)/.exec(h) || [])[1] || '';
       var o = mc ? M.objects.filter(function (x) { return x.code === decodeURIComponent(mc[1]); })[0] : null;
       var isNew = !o;
-      var pre = { name: '', type: '场次', project: '', session: '', staffGroups: [], passThrough: '' };
+      var pre = { name: '', type: '场次', project: '', session: '', staffGroups: [], passThrough: '', ticketLimits: [], ticketMode: '不限' };
       if (o) {
         pre = { name: o.name, type: o.type, project: o.project || '', session: o.session || '',
-          staffGroups: (o.staffGroups || []).slice(), passThrough: o.passThrough || '' };
+          staffGroups: (o.staffGroups || []).slice(), passThrough: o.passThrough || '',
+          ticketLimits: (o.ticketLimits || []).slice(), ticketMode: objTtMode(o) };
       } else if (ms) {
         var se = M.sessions.filter(function (x) { return x.code === decodeURIComponent(ms[1]); })[0];
         if (se) {
@@ -1756,6 +1891,7 @@
       var formHtml =
         (isNew ? '<div class="inline-note">新建检票事项：基本信息填完保存后，下方即可配置入口规则。' +
           (lockSrc ? '当前从' + esc(lockSrc) + '详情进入，事项类型与归属已固定，只需补名称与对应的人员 / 过机。' : '') + '</div>' : '') +
+        '<div id="oeErr"></div>' +
         '<div class="form-grid" style="margin-top:' + (isNew ? '12px' : '0') + '">' +
         '<div class="field"><label>事项名称 <span class="req"></span></label>' +
         '<input class="input" id="oe_name" value="' + esc(pre.name) + '" placeholder="如 新年音乐会 12-20 19:30"></div>' +
@@ -1769,6 +1905,14 @@
         '<div class="field" data-oe="session"><label>关联场次 <span data-oe-req="session"></span></label>' +
         '<select class="select" id="oe_session"' + dis(OE.lock.session) + '>' + sessOpts + '</select>' +
         '<span class="hint" data-oe-hint="session"></span></div>' +
+        '<div class="field" data-oe="tt" style="grid-column:1/-1"><label>可通过票种与放行次数</label>' +
+        '<div style="display:flex;gap:18px;margin-bottom:10px">' +
+        '<label class="rule-chk"><input type="radio" name="oe_tt_mode" value="不限"' + (pre.ticketMode !== '限定' ? ' checked' : '') + '> 不限票种</label>' +
+        '<label class="rule-chk"><input type="radio" name="oe_tt_mode" value="限定"' + (pre.ticketMode === '限定' ? ' checked' : '') + '> 限定票种</label>' +
+        '</div>' +
+        '<div id="oe_tt_rows" style="display:flex;flex-direction:column;gap:8px"></div>' +
+        '<div id="oe_tt_add_wrap" style="margin-top:8px"><button class="btn btn-sm" id="oe_tt_add">添加票种</button></div>' +
+        '<span class="hint">不限票种：本场所有票种都按入口规则的可检总次数放行。限定票种：只有勾选的票种能检，并为每个票种设本场放行次数（默认 1 次；VIP 填 2 次即支持进出各一次）；限定但一个都不勾，本场任何票种都检不了。</span></div>' +
         '<div class="field" data-oe="pass"><label>关联过机模式 <span data-oe-req="pass"></span></label>' +
         '<select class="select" id="oe_pass">' + ptOpts + '</select>' +
         '<span class="hint">过机模式的凭证、核验口径与有效期决定放行</span></div>' +
@@ -1834,6 +1978,8 @@
         show('session', t !== '项目', needSess);
         show('staff', needStaff, needStaff);
         show('pass', needPass, needPass);
+        show('tt', needProj, false);
+        renderTt();
       }
       $$('input[name="oe_type"]').forEach(function (r) {
         r.addEventListener('change', function () {
@@ -1844,6 +1990,120 @@
         });
       });
       sync();
+
+      var ttRows = (pre.ticketLimits || []).slice();
+      function ttPool() {
+        var t = (document.querySelector('input[name="oe_type"]:checked') || {}).value || pre.type;
+        var sv = $('#oe_session') ? $('#oe_session').value : '';
+        var pv = $('#oe_project') ? $('#oe_project').value : '';
+        if (t === '场次') return sv ? sessTicketTypes(sv) : [];
+        if (t === '项目') return pv ? projTicketTypes(pv) : [];
+        return [];
+      }
+      function renderTt() {
+        var box = $('#oe_tt_rows');
+        if (!box) return;
+        if (!ttRows) ttRows = [];
+        var mode = (document.querySelector('input[name="oe_tt_mode"]:checked') || {}).value || '不限';
+        var wrap = $('#oe_tt_add_wrap');
+        if (wrap) wrap.style.display = mode === '限定' ? '' : 'none';
+        if (mode === '不限') {
+          box.innerHTML = alertBar('<b>票种口径</b>　不限票种：本场所有票种都按入口规则的可检总次数放行，没有票种级的次数上限；需要给某些票种单独限次时切到「限定票种」。', 'info');
+          return;
+        }
+        var pool = ttPool();
+        if (!ttRows.length) {
+          box.innerHTML = alertBar('<b>校验</b>　限定了票种但一个都没勾：本场任何票种都检不了；请添加票种，或改回不限票种。', 'error');
+          return;
+        }
+        box.innerHTML = ttRows.map(function (l, i) {
+          var inPool = pool.some(function (t) { return t.code === l.tt; });
+          var opts = '<option value="">选择票种</option>' + pool.map(function (t) {
+            return '<option value="' + esc(t.code) + '"' + (t.code === l.tt ? ' selected' : '') + '>' +
+              esc(t.code + ' ' + t.name + ' · ' + t.price) + '</option>';
+          }).join('');
+          if (l.tt && !inPool) {
+            opts += '<option value="' + esc(l.tt) + '" selected>' + esc(l.tt + '（已不在本场票种内）') + '</option>';
+          }
+          return '<div class="tt-row" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">' +
+            '<select class="select oe-tt-code" style="max-width:320px">' + opts + '</select>' +
+            '<input class="input oe-tt-times" type="number" min="1" max="9" style="width:110px" value="' + (l.times || 1) + '">' +
+            '<span style="font-size:12px;color:#64748B">次 / 场</span>' +
+            '<button class="btn btn-sm oe-tt-del" data-i="' + i + '">删除</button></div>';
+        }).join('');
+        $$('.oe-tt-del').forEach(function (b) {
+          b.addEventListener('click', function () { ttRows.splice(+b.dataset.i, 1); renderTt(); });
+        });
+        var ro = OE.code ? M.objects.filter(function (x) { return x.code === OE.code; })[0] : null;
+        /* 该票种可走的入口次数合计：入口规则配了票种名单时，只算包含它的规则 */
+        var sumOf = function (code) {
+          var s = 0;
+          ((ro && ro.rules) || []).forEach(function (r) {
+            if (ruleTtMode(r) === '限定' && (r.tickets || []).indexOf(code) < 0) return;
+            s += (+r.limit || 0);
+          });
+          return s;
+        };
+        var chk = ttRows.filter(function (l) { return l.tt; }).map(function (l) {
+          var s = sumOf(l.tt), v = (+l.times || 1);
+          return { tt: ttLabel(l.tt), v: v, s: s, low: s > 0 && v < s };
+        });
+        if (chk.length) {
+          var lows = chk.filter(function (c) { return c.low; });
+          box.insertAdjacentHTML('beforeend', alertBar(
+            '<b>次数校验</b>　' + chk.map(function (c) { return c.tt + ' 配置 ' + c.v + ' 次 / 可走入口合计 ' + c.s + ' 次'; }).join('；') + '。' +
+            (lows.length
+              ? '低于合计的票种会在入口额度用完前先被票种上限截断：' + lows.map(function (c) { return c.tt; }).join('、') + '；若是有意收紧可忽略。'
+              : '均不低于可走入口次数合计，票种上限不会提前截断入口额度。'),
+            'warn'));
+        }
+      }
+      var ttAdd = $('#oe_tt_add');
+      if (ttAdd) ttAdd.addEventListener('click', function () { ttRows.push({ tt: '', times: 1 }); renderTt(); });
+      $$('input[name="oe_tt_mode"]').forEach(function (r) {
+        r.addEventListener('change', renderTt);
+      });
+      ['oe_project', 'oe_session'].forEach(function (id) {
+        var el = $('#' + id);
+        if (el) el.addEventListener('change', function () { renderTt(); });
+      });
+      renderTt();
+
+      /* 事项表单实时校验：红条常驻，全部通过后自动清空（放行） */
+      function oeValidate() {
+        var box = $('#oeErr');
+        if (!box) return [];
+        var errs = [];
+        var nm = ($('#oe_name').value || '').trim();
+        var t = (document.querySelector('input[name="oe_type"]:checked') || {}).value || pre.type;
+        var pv = $('#oe_project') ? $('#oe_project').value : '';
+        var sv = $('#oe_session') ? $('#oe_session').value : '';
+        var pt = $('#oe_pass') ? $('#oe_pass').value : '';
+        var groups = $$('[data-oe-staff]').filter(function (c) { return c.checked; });
+        if (!nm) errs.push('事项名称不能为空');
+        if ((t === '项目' || t === '场次') && !pv) errs.push(t + '型事项必须关联项目');
+        if (t === '场次' && !sv) errs.push('场次型事项必须关联场次');
+        if (t === '演职人员' && !groups.length) errs.push('演职人员事项必须关联至少一个人员组');
+        if (t === '普通过机' && !pt) errs.push('普通过机事项必须关联过机模式');
+        if (t === '场次' || t === '项目') {
+          var mode = (document.querySelector('input[name="oe_tt_mode"]:checked') || {}).value || '不限';
+          if (mode === '限定') {
+            if (!ttRows.length) errs.push('限定了票种但一个都没勾：本场任何票种都检不了');
+            ttRows.forEach(function (l) {
+              if (!l.tt) errs.push('有票种行还没选票种');
+              else if (!(+l.times >= 1)) errs.push('票种「' + ttLabel(l.tt) + '」的放行次数需为 ≥1 的整数');
+            });
+          }
+        }
+        box.innerHTML = errs.length ? alertBar('<b>校验未通过</b>　' + errs.join('；'), 'error') : '';
+        return errs;
+      }
+      var oeb = $('#oeErr');
+      if (oeb && oeb.parentNode) {
+        oeb.parentNode.oninput = function () { oeValidate(); };
+        oeb.parentNode.onchange = function () { oeValidate(); };
+      }
+      oeValidate();
 
       var pk = $('#objPick');
       if (pk) {
@@ -1866,11 +2126,17 @@
         var pt = $('#oe_pass') ? $('#oe_pass').value : '';
         var groups = $$('[data-oe-staff]').filter(function (c) { return c.checked; })
           .map(function (c) { return c.dataset.oeStaff; });
-        if (!name) { toast('请填写事项名称'); return; }
-        if ((t === '项目' || t === '场次') && !pv) { toast(t + '型事项必须关联项目'); return; }
-        if (t === '场次' && !sv) { toast('场次型事项必须关联场次'); return; }
-        if (t === '演职人员' && !groups.length) { toast('演职人员事项必须关联至少一个人员组'); return; }
-        if (t === '普通过机' && !pt) { toast('普通过机事项必须关联过机模式'); return; }
+        var lims = [], limBad = false;
+        $$('#oe_tt_rows .oe-tt-code').forEach(function (sel) {
+          if (!sel.value) return;
+          var row = sel.closest('.tt-row');
+          var inp = row ? row.querySelector('.oe-tt-times') : null;
+          var tm = inp ? +inp.value : 1;
+          if (!(tm >= 1)) limBad = true;
+          lims.push({ tt: sel.value, times: tm });
+        });
+        var errs = oeValidate();
+        if (errs.length) { toast(errs[0]); return; }
 
         var o = OE.code ? M.objects.filter(function (x) { return x.code === OE.code; })[0] : null;
 
@@ -1902,6 +2168,9 @@
         o.session = t === '项目' ? '' : sv;
         o.passThrough = t === '普通过机' ? pt : '';
         o.staffGroups = t === '演职人员' ? groups : [];
+        var ttMode = (document.querySelector('input[name="oe_tt_mode"]:checked') || {}).value || '不限';
+        o.ticketMode = (t === '场次' || t === '项目') ? ttMode : '不限';
+        o.ticketLimits = (t === '场次' || t === '项目') && ttMode === '限定' ? lims : [];
         o.status = '待编译';
         o.updated = nowStr();
         objPickCode = o.code;
@@ -1963,7 +2232,10 @@
     ],
     cols: [
       { t: '项目编号', k: 'code', r: function (r) { return '<span class="mono">' + esc(r.code) + '</span>'; } },
-      { t: '项目名称', k: 'name' },
+      { t: '项目名称', k: 'name', r: function (r) {
+        var demo = projObjects(r.name).length > 0;
+        return esc(r.name) + (demo ? ' <span class="pill pill-brand" title="该项目已配示例检票事项，点开可看演示数据">演示</span>' : '');
+      } },
       { t: '场次数', k: 'sessions', r: function (r) { return projSessions(r.name).length + ' 场'; } },
       { t: '开始日期', k: 'from' },
       { t: '结束日期', k: 'to' },
@@ -1998,6 +2270,7 @@
           ['处理状态', st.done + ' / ' + st.total + '（场次已处理 / 总场次）'],
           ['状态', projStatus(r) + '（按演出起止时间自动计算）']]) +
           '<div class="inline-note" style="margin-top:10px">处理状态按场次计数：全部场次都已处理才算「已处理」，还剩场次「未处理」就整体算未处理。要改就去「场次列表」勾选后批量处理；名称、演出起止时间与状态都随接入数据自动更新，本地不可编辑。</div>' +
+          (pAll ? '' : alertBar('<b>为什么上面两个按钮不可点</b>　项目下还有 ' + (st.total - st.done) + ' 个场次未处理，全部处理完才能编辑检票事项与推送三方闸机。', 'warn')) +
           '<div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">' +
           '<a class="btn btn-sm" href="#/sessions?project=' + encodeURIComponent(r.name) + '">查看场次列表（' + ss.length + '）</a>' +
           '<a class="btn btn-sm btn-primary' + pOff + '"' + pTip + ' href="#/objectCheck' +
@@ -2034,19 +2307,24 @@
       { label: '处理状态', col: 7, options: ['已处理', '待处理'] }
     ],
     toolbarActions:
-      '<button class="btn" data-act="sync">批量处理</button>',
+      '<button class="btn btn-primary" data-act="sync">批量处理</button>',
     cols: [
       { t: '场次编号', k: 'code', r: function (r) { return '<span class="mono">' + esc(r.code) + '</span>'; } },
       { t: '所属项目', k: 'project' },
-      { t: '场次名称', k: 'name' },
+      { t: '场次名称', k: 'name', r: function (r) {
+        return esc(r.name) + (sessObjects(r.code).length
+          ? ' <span class="pill pill-brand" title="该场次已配示例检票事项，点开可看演示数据">演示</span>' : '');
+      } },
       { t: '演出场馆', k: 'hall' },
       { t: '接入机构', k: 'org' },
       { t: '接入时间', k: 'syncTime', r: function (r) { return '<span class="mono">' + esc(r.syncTime) + '</span>'; } },
       { t: '处理状态', k: 'syncStatus', r: function (r) { return pill(r.syncStatus); } },
-      { t: '关联对象', k: 'objects', r: function (r) { return sessObjects(r.code).length + ' 个'; } }
+      { t: '关联对象', k: 'objects', r: function (r) { return sessObjects(r.code).length + ' 个'; } },
+      { t: '票种数', k: 'tts', r: function (r) { return sessTicketTypes(r.code).length + ' 个'; } }
     ],
     detail: function (r) {
       var obj = sessObjects(r.code)[0];
+      var tts = sessTicketTypes(r.code);
       /* 场次票数据已处理，才允许编辑检票事项、推送三方闸机、看监测与明细 */
       var sOk = r.syncStatus === '已处理';
       var sOff = sOk ? '' : ' is-disabled';
@@ -2056,14 +2334,16 @@
         title: r.name,
         sub: r.code + ' · ' + r.project + ' · ' + r.hall,
         html: kv([['场次编号', r.code, 'mono'], ['票数', r.tickets], ['已检', sessChecked(r.code)],
+          ['票种', tts.length + ' 个（票务系统推送）'],
           ['关联对象', sessObjects(r.code).length + ' 个'], ['接入机构', r.org], ['接入时间', r.syncTime],
           ['处理状态', r.syncStatus]]) +
           (r.syncStatus === '待处理'
-            ? '<div class="inline-note" style="margin-top:10px">票数据尚未处理完成（分区 / 座位 / 票号未落地），该场次暂不可检票。在列表勾选后点「批量处理」。</div>'
+            ? alertBar('<b>为什么下面按钮不可点</b>　票数据尚未处理完成（分区 / 座位 / 票号未落地），该场次暂不可检票，也不能编辑事项或推送三方闸机。在「场次列表」勾选后点「批量处理」。', 'warn')
             : '') +
           '<div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">' +
           '<button class="btn btn-sm' + sOff + '"' + sDis + ' data-act="ticketUrl">入场监测 URL</button>' +
           '<a class="btn btn-sm' + sOff + '"' + sTip + ' href="#/checkDetails?session=' + encodeURIComponent(r.code) + '">检票过机明细</a>' +
+          '<a class="btn btn-sm" href="#/ticketTypes?session=' + encodeURIComponent(r.code) + '">票种列表</a>' +
           '<a class="btn btn-sm btn-primary' + sOff + '"' + sTip + ' href="#/objectCheck' +
           (obj ? '?code=' + encodeURIComponent(obj.code) + '&src=session' : '?session=' + encodeURIComponent(r.code) + '&src=session') +
           '">编辑检票事项</a>' +
@@ -2073,7 +2353,17 @@
             ? '<div class="sect" style="margin-top:14px"><div class="sect-head"><span class="sect-tag">事项</span>' +
               '<span class="sect-src">' + esc(obj.code) + ' · ' + esc(obj.name) + '</span></div>' +
               '<div class="sect-body">' + checkSections(obj, obj.type) + '</div></div>'
-            : '<div class="inline-note" style="margin-top:14px">该场次还没有检票事项。点「编辑检票事项」会打开新建表单，场次与项目已带入，补全名称即可；保存后自动进入入口规则配置。</div>')
+            : '<div class="inline-note" style="margin-top:14px">该场次还没有检票事项。点「编辑检票事项」会打开新建表单，场次与项目已带入，补全名称即可；保存后自动进入入口规则配置。</div>') +
+          '<div class="sect" style="margin-top:14px"><div class="sect-head"><span class="sect-tag">票种</span>' +
+          '<span class="sect-src">票务系统随场次推送 · 本地只读 · 共 ' + tts.length + ' 个</span></div>' +
+          '<div class="sect-body">' + (tts.length
+            ? '<div class="table-wrap"><table class="data"><thead><tr><th>票种</th><th>售价</th><th>每票可验场次数量</th></tr></thead><tbody>' +
+              tts.map(function (t) {
+                return '<tr><td>' + esc(t.code + ' ' + t.name) + '</td>' +
+                  '<td>' + esc(t.price) + '</td><td>' + ttQuotaCell(t) + '</td></tr>';
+              }).join('') + '</tbody></table></div>'
+            : '<div class="inline-note">该场次还没有推送票种，票数据也未落地，暂不可检票。</div>') +
+          '</div></div>'
       };
     }
   });
@@ -2112,37 +2402,58 @@
     }
   });
 
-  PAGE.ticketTypes = listPage({
+  /* 票种由票务系统随场次推送，本地只读；从场次详情进来按场次过滤 */
+  PAGE.ticketTypes = {
     title: '票种列表',
-    desc: '票种落场次。单场票对应一个场次，固定套票对应多个场次——票码本身不写进场次字段，而是与场次构成一对多。',
-    rows: M.ticketTypes,
-    placeholder: '搜索票种名称',
-    filters: [{ label: '类型', col: 7, options: ['单场票', '固定套票'] }],
-    toolbarActions: '<button class="btn btn-primary" data-act="add" data-form="ticketType">新增票种</button>',
-    cols: [
-      { t: '票种编号', k: 'code', r: function (r) { return '<span class="mono">' + esc(r.code) + '</span>'; } },
-      { t: '票种名称', k: 'name' },
-      { t: '关联场次', k: 'session' },
-      { t: '场次数', k: 'sessions' },
-      { t: '售价', k: 'price' },
-      { t: '票内额度', k: 'quota', r: function (r) { return r.quota + ' 次'; } },
-      { t: '每场限验', k: 'limit', r: function (r) { return r.limit + ' 次'; } },
-      { t: '类型', k: 'kind', r: function (r) {
-        return '<span class="pill pill-' + (r.kind === '固定套票' ? 'brand' : 'muted') + '">' + esc(r.kind) + '</span>';
-      } }
-    ],
-    detail: function (r) {
-      return {
-        title: r.name, sub: r.code + ' · ' + r.kind,
-        html: kv([['关联场次', r.session], ['场次数', r.sessions], ['售价', r.price],
-          ['票内额度', r.quota + ' 次'], ['类型', r.kind]]) +
+    desc: '票种由票务系统随场次一起推送，检票侧只读、不提供新增与修改。项目名称、场次名称与场次时间都从场次表反查，票种本身只带场次编号。「每票可验场次数量」= 这张票能核销几个场次（应与实际覆盖场次数一致）；同一场次能刷几次归检票事项的票种配置管。',
+    render: function () {
+      var m = /[?&]session=([^&]+)/.exec(location.hash || '');
+      var ses = m ? decodeURIComponent(m[1]) : '';
+      var rows = ses ? M.ticketTypes.filter(function (t) { return ttSessions(t).indexOf(ses) >= 0; }) : M.ticketTypes;
+      var se = ses ? M.sessions.filter(function (s) { return s.code === ses; })[0] : null;
+      var banner = ses
+        ? '<div class="panel" style="margin-bottom:16px"><div class="panel-body" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">' +
+          '<span class="pill pill-brand">按场次筛选</span><b>' + esc(ses) + (se ? ' · ' + esc(se.project + ' ' + se.name) : '') + '</b>' +
+          '<span class="sect-src">共 ' + rows.length + ' 个票种 · 票务系统推送</span>' +
+          '<a class="btn btn-sm" href="#/ticketTypes" style="margin-left:auto">查看全部票种</a></div></div>'
+        : '';
+      var cols = [
+        { t: '项目名称', k: 'project', r: function (r) { return esc(ttProject(r)); } },
+        { t: '票种编号', k: 'code', r: function (r) { return '<span class="mono">' + esc(r.code) + '</span>'; } },
+        { t: '票种名称', k: 'name' },
+        { t: '场次名称', k: 'session', r: function (r) { return ttSessNames(r); } },
+        { t: '场次时间', k: 'time', r: function (r) { return ttSessTimes(r); } },
+        { t: '售价', k: 'price' },
+        { t: '每票可验场次数量', k: 'quota', r: function (r) { return ttQuotaCell(r); } }
+      ];
+      return pageHead(this.title, this.desc) + banner +
+        panel(toolbar({ placeholder: '搜索票种名称 / 编号' }) +
+          table(cols, rows, { click: true }) +
+          '<div class="table-foot">共 ' + rows.length + ' 个票种 · 由票务系统随场次推送，本地不可新增或修改</div>');
+    },
+    mount: function () {
+      bindFilters();
+      bindRows(M.ticketTypes, function (r) {
+        var sess = ttSessions(r);
+        openDrawer(r.name, r.code,
+          kv([['票种编号', r.code, 'mono'], ['项目名称', ttProject(r)], ['场次名称', ttSessList(r).map(function (s) { return s.code + ' · ' + s.name; }).join(' / ')],
+            ['售价', r.price],
+            ['每票可验场次数量', r.quota + ' 场（可核销场次数）'],
+            ['数据来源', '票务系统推送 · 本地只读']]) +
           '<div class="inline-note" style="margin-top:14px">' +
-          (r.kind === '固定套票'
-            ? '固定套票：出票时一次性拆成 ' + r.quota + ' 条场次明细，每场独立核销。'
-            : '单场票：一条场次明细，核销一次。') + '</div>'
-      };
+          (r.quota > 1
+            ? '多场票：出票时一次性拆成 ' + r.quota + ' 条场次明细，每条独立核销一次，互不占用额度。'
+            : '单场票：一条场次明细，核销一次即用尽本场额度。') +
+          '每票可验场次数量是票面事实，检票侧不提供修改入口；同一场次能刷几次由检票事项配置，需要调整请在票务系统改票种后重新推送。</div>' +
+          '<div class="inline-note" style="margin-top:10px' + (ttQuotaOk(r) ? '' : ';border-color:#F2DCB6;background:var(--warn-soft);color:var(--warn)') + '">' +
+          (ttQuotaOk(r)
+            ? '额度校验：每票可验场次数量 ' + r.quota + ' 场 = 实际覆盖 ' + sess.length + ' 场，一致。'
+            : '额度校验：每票可验场次数量 ' + r.quota + ' 场 ≠ 实际覆盖 ' + sess.length + ' 场，推送数据不一致，请票务侧修正后重推。') +
+          '</div>' +
+          '<a class="btn btn-sm" href="#/sessions" style="margin-top:12px">回场次列表</a>');
+      });
     }
-  });
+  };
 
   PAGE.staffCompanies = listPage({
     title: '演职公司列表',
@@ -2184,7 +2495,7 @@
     filters: [
       { label: '演职公司', col: 1, options: M.staffCompanies.map(function (c) { return c.name; }) }
     ],
-    toolbarActions: '<button class="btn btn-primary" data-act="add" data-form="certLevel">新增</button>',
+    toolbarActions: '<button class="btn btn-primary" data-act="add" data-form="certLevel">新增证件级别</button>',
     cols: [
       { t: '演职公司名称', k: 'company' },
       { t: '证件级别', k: 'name' },
@@ -2281,12 +2592,15 @@
       '自有设备计入次数、三方闸机按厂商去重次数只记为1',
       '自有设备和三方闸机检票次数都正常计入'
     ];
+    var pool = ruleObj
+      ? (ruleObj.type === '场次' ? sessTicketTypes(ruleObj.session) : projTicketTypes(ruleObj.project))
+      : [];
     var rows = ruleDraft.map(function (r, i) {
       var mode = ruleMode(r);
       return '<div class="rule-card" data-i="' + i + '">' +
         '<div class="rule-line">' +
+        '<div class="rule-fld w-round"><div class="rule-cap">入口备注</div><input class="input" data-r="round" value="' + esc(r.round || '') + '" placeholder="仅说明用，如 首次入场"></div>' +
         '<div class="rule-fld w-ent"><div class="rule-cap">入口</div><select class="select" data-r="entrance">' + entOptions(r.entrance, ['观众通道', '混合通道']) + '</select></div>' +
-        '<div class="rule-fld w-round"><div class="rule-cap">轮次</div><input class="input" data-r="round" value="' + esc(r.round || '') + '" placeholder="如 首次入场"></div>' +
         '<div class="rule-fld w-strat"><div class="rule-cap">策略</div><select class="select" data-r="strategy">' + stratOptions(r.strategy) + '</select></div>' +
         '<div class="rule-fld w-limit"><div class="rule-cap">该入口可检总次数</div><input class="input" data-r="limit" type="number" min="1" value="' + (r.limit || 1) + '"></div>' +
         '</div>' +
@@ -2297,17 +2611,50 @@
           }).join('') + '</select></div>' +
         '<label class="rule-chk"><input type="checkbox" data-r="settle"' + (r.settle ? ' checked' : '') + '> 计入结算</label>' +
         '<button class="btn btn-sm btn-danger rule-del" data-act="ruleDel" data-i="' + i + '">删除</button>' +
-        '</div></div>';
+        '</div>' +
+        '<div class="rule-line">' +
+        '<div class="rule-fld" style="flex:1"><div class="rule-cap">可检票种</div>' +
+        '<div style="display:flex;gap:16px;margin-bottom:4px">' +
+        '<label class="rule-chk"><input type="radio" name="rt_mode_' + i + '" data-r="tmode" value="不限"' +
+          (ruleTtMode(r) !== '限定' ? ' checked' : '') + '> 不限票种</label>' +
+        '<label class="rule-chk"><input type="radio" name="rt_mode_' + i + '" data-r="tmode" value="限定"' +
+          (ruleTtMode(r) === '限定' ? ' checked' : '') + '> 限定票种</label>' +
+        '</div>' +
+        '<div class="rule-tt" style="display:' + (ruleTtMode(r) === '限定' ? 'flex' : 'none') + ';gap:14px;flex-wrap:wrap">' +
+        (pool.length ? pool.map(function (t) {
+          var on = (r.tickets || []).indexOf(t.code) >= 0;
+          return '<label class="rule-chk"><input type="checkbox" data-r="ticket" value="' + esc(t.code) + '"' +
+            (on ? ' checked' : '') + '> ' + esc(t.name) + '</label>';
+        }).join('') : '<span class="sect-src">本场次还没有推送票种</span>') +
+        '</div></div></div></div>';
     }).join('') || '<div class="inline-note">尚未配置入口规则。</div>';
     $('#modalBody').innerHTML =
-      '<div class="inline-note">一条规则 = 一个入口 + 一套策略 + 一个轮次。同一入口只能有一条规则；策略可被多条规则复用；设备仍由入口承载，不在规则上绑定。票类对象只能选观众通道或混合通道的入口。可检次数按入口合计：一张票在该入口（含入口下全部设备）一共能检几次，不是每台设备各算一次。</div>' +
+      '<div class="inline-note">一条规则 = 一个入口 + 一套策略 + 一份票种口径。同一入口可以配多条规则，用「可检票种」区分不同票种的不同次数（同一入口最多一条「不限票种」）；入口备注只是给人看的说明，不参与判定。策略可被多条规则复用；设备仍由入口承载，不在规则上绑定。票类对象只能选观众通道或混合通道的入口。可检次数按入口合计：一张票在该入口（含入口下全部设备）一共能检几次，不是每台设备各算一次。可检票种选「限定票种」时才按勾选放行，一个都不勾表示该入口任何票种都检不了。</div>' +
+      '<div class="alert alert-info"><b>校验规则</b>　① 同一入口可以配多条规则，但最多一条「不限票种」，否则与限定票种的规则重叠、无法判定；② 同一票种不能出现在同一入口的两条规则里；③ 选「限定票种」却一个都不勾时，该入口任何票种都检不了。</div>' +
+      '<div id="ruleErr"></div>' +
       '<div style="margin-top:12px">' + rows + '</div>' +
       '<button class="btn btn-sm" data-act="ruleAdd" style="margin-top:6px">＋ 添加入口规则</button>';
+    $$('[data-r="tmode"]').forEach(function (r) {
+      r.addEventListener('change', function () {
+        var card = r.closest('.rule-card');
+        var box = card ? card.querySelector('.rule-tt') : null;
+        var v = card ? card.querySelector('[data-r="tmode"]:checked').value : '不限';
+        if (box) box.style.display = v === '限定' ? 'flex' : 'none';
+      });
+    });
+    var mb = $('#modalBody');
+    if (mb) {
+      mb.oninput = function () { validateRules(); };
+      mb.onchange = function () { validateRules(); };
+    }
+    validateRules();
   }
   function syncRuleDraft() {
     if (!$('#modalBody') || !$$('#modalBody .rule-card').length) return;
     ruleDraft = $$('#modalBody .rule-card').map(function (row) {
       var mode = row.querySelector('[data-r="mode"]').value;
+      var tks = [];
+      $$('[data-r="ticket"]', row).forEach(function (c) { if (c.checked) tks.push(c.value); });
       return {
         entrance: row.querySelector('[data-r="entrance"]').value,
         round: row.querySelector('[data-r="round"]').value.trim(),
@@ -2316,7 +2663,9 @@
         count: mode.indexOf('都不计入次数') < 0,
         vendorMode: mode.indexOf('按厂商去重') >= 0 ? '三方闸机按厂商去重只记1次'
           : mode.indexOf('都正常计入') >= 0 ? '三方闸机检票次数正常计入' : '三方闸机不计入',
-        settle: row.querySelector('[data-r="settle"]').checked
+        settle: row.querySelector('[data-r="settle"]').checked,
+        tickets: tks,
+        ticketMode: (row.querySelector('[data-r="tmode"]:checked') || {}).value || '不限'
       };
     });
   }
@@ -2326,21 +2675,40 @@
     $('#modalMask').classList.add('wide');
     $('#modalMask').hidden = false;
   }
+  /* 入口规则实时校验：红条常驻，通过后自动清空（放行） */
+  function validateRules() {
+    var box = $('#ruleErr');
+    if (!box) return [];
+    syncRuleDraft();
+    var errs = [];
+    if (!ruleDraft.length) errs.push('至少需要一条入口规则');
+    var byEnt = {};
+    ruleDraft.forEach(function (r) { (byEnt[r.entrance] = byEnt[r.entrance] || []).push(r); });
+    Object.keys(byEnt).forEach(function (k) {
+      var list = byEnt[k];
+      var open = list.filter(function (x) { return ruleTtMode(x) === '不限'; });
+      if (open.length > 1 || (open.length === 1 && list.length > 1)) {
+        errs.push('入口「' + entName(k) + '」的票种口径重叠：最多一条「不限票种」，或全部改成「限定票种」');
+      }
+      var used = {};
+      list.forEach(function (x) {
+        if (ruleTtMode(x) === '限定' && !(x.tickets || []).length) {
+          errs.push('入口「' + entName(k) + '」选了限定票种但一个都没勾，该入口不检任何票种');
+        }
+        (x.tickets || []).forEach(function (code) {
+          if (used[code]) errs.push('入口「' + entName(k) + '」的票种「' + ttLabel(code) + '」在两条规则里重复');
+          used[code] = true;
+        });
+      });
+    });
+    box.innerHTML = errs.length ? alertBar('<b>校验未通过</b>　' + errs.join('；'), 'error') : '';
+    return errs;
+  }
   function saveRules() {
     var o = ruleObj;
     if (!o) return;
-    syncRuleDraft();
-    if (!ruleDraft.length) { toast('至少需要一条入口规则'); keepRulesOpen(); return; }
-    var seen = {};
-    for (var i = 0; i < ruleDraft.length; i++) {
-      var r = ruleDraft[i];
-      if (!r.round) { toast('请填写第 ' + (i + 1) + ' 条的轮次'); keepRulesOpen(); return; }
-      if (seen[r.entrance]) {
-        toast('入口「' + entName(r.entrance) + '」重复配置，同一入口只能有一条规则');
-        keepRulesOpen(); return;
-      }
-      seen[r.entrance] = true;
-    }
+    var errs = validateRules();
+    if (errs.length) { toast(errs[0]); keepRulesOpen(); return; }
     o.rules = ruleDraft;
     o.updated = nowStr();
     toast('已保存 ' + o.rules.length + ' 条入口规则');
@@ -2409,7 +2777,79 @@
     var a = cdPass(r.tn);
     return a.length ? a[a.length - 1] : null;
   }
-  function cdStatus(r) { return cdTimes(r) ? '已检票' : '未检票'; }
+  function cdTicketType(r) { return M.ticketTypes.filter(function (t) { return t.code === r.tt; })[0] || null; }
+  /* 场次检票截止 = 开演时间 + 全局策略「开始后」分钟；解析不到场次时间就不判过期 */
+  function cdDeadline(r) {
+    var se = M.sessions.filter(function (s) { return s.code === r.session; })[0];
+    var st = sessStart(se);
+    if (!st) return null;
+    var def = M.strategies.filter(function (x) { return x.isDefault; })[0];
+    return new Date(st.getTime() + (def ? def.after : 30) * 60000);
+  }
+  /* 状态只看本行（票 × 场次）的通过记录：每票可验场次数量按场算，一场只有一次额度，
+     有过通过记录即已使用；0 次有拒绝 = 已拒绝；0 次且已过截止 = 已过期 */
+  function cdStatus(r) {
+    if (cdTimes(r) > 0) return '已使用';
+    if (cdRecords(r.tn).filter(function (x) { return x.result === '拒绝'; }).length) return '已拒绝';
+    var dl = cdDeadline(r);
+    if (dl && new Date() > dl) return '已过期';
+    return '未使用';
+  }
+
+  /* 整票视角：按订单汇总，一张票一行；额度按场次算，已验几个场 / 共几个场 */
+  function cdOrderRows(order) {
+    return M.checkDetails.filter(function (x) { return x.order === order; });
+  }
+  function cdOrderStat(order) {
+    var rows = cdOrderRows(order), times = 0, covered = 0, rejected = 0, last = null;
+    rows.forEach(function (r) {
+      var n = cdTimes(r);
+      times += n;
+      if (n > 0) covered++;
+      if (!n && cdRecords(r.tn).filter(function (x) { return x.result === '拒绝'; }).length) rejected++;
+      var lr = cdLastRec(r);
+      if (lr && (!last || lr.time > last)) last = lr.time;
+    });
+    var state;
+    if (covered >= rows.length) state = '已使用';
+    else if (times > 0) state = '使用中';
+    else if (rejected) state = '已拒绝';
+    else {
+      var allPast = rows.every(function (r) { var dl = cdDeadline(r); return dl && new Date() > dl; });
+      state = allPast ? '已失效' : '未使用';
+    }
+    return { rows: rows, times: times, covered: covered, state: state, last: last || '—' };
+  }
+  function cdOrders(rows) {
+    var seen = {}, out = [];
+    rows.forEach(function (r) {
+      if (seen[r.order]) return;
+      seen[r.order] = 1;
+      var st = cdOrderStat(r.order), t = cdTicketType(st.rows[0]);
+      out.push({
+        code: r.order, order: r.order, phone: r.phone, project: r.project,
+        tns: st.rows.map(function (x) { return x.tn; }).join(' / '),
+        tt: t ? t.code + ' ' + t.name : '—',
+        name: st.rows[0].name, cert: st.rows[0].cert,
+        times: st.times, covered: st.covered, total: st.rows.length,
+        state: st.state, last: st.last
+      });
+    });
+    return out;
+  }
+
+  var ORDER_COLS = [
+    { t: '订单编号', k: 'order', r: function (r) { return '<span class="mono">' + esc(r.order) + '</span>'; } },
+    { t: '手机号', k: 'phone' },
+    { t: '项目', k: 'project' },
+    { t: '票号', k: 'tns', r: function (r) { return '<span class="mono">' + esc(r.tns) + '</span>'; } },
+    { t: '票种', k: 'tt' },
+    { t: '姓名', k: 'name' },
+    { t: '证件号码', k: 'cert', r: function (r) { return '<span class="mono">' + esc(r.cert) + '</span>'; } },
+    { t: '已验场次', k: 'covered', r: function (r) { return r.covered + ' / ' + r.total + ' 场'; } },
+    { t: '整票状态', k: 'state', r: function (r) { return pill(r.state); } },
+    { t: '最近检票', k: 'last', r: function (r) { return '<span class="mono">' + esc(r.last) + '</span>'; } }
+  ];
 
   var DETAIL_COLS = [
     { t: '订单编号', k: 'order', r: function (r) { return '<span class="mono">' + esc(r.order) + '</span>'; } },
@@ -2422,6 +2862,10 @@
     { t: '座位号', k: 'seat' },
     { t: '票号（T.N 码）', k: 'tn', r: function (r) { return '<span class="mono">' + esc(r.tn) + '</span>'; } },
     { t: '票价', k: 'price' },
+    { t: '票种', k: 'tt', r: function (r) {
+      var t = cdTicketType(r);
+      return t ? esc(t.code + ' ' + t.name) : '—';
+    } },
     { t: '实名', k: 'realname' },
     { t: '入口名称', k: 'entrance', r: function (r) { var x = cdLastRec(r); return x ? esc(x.entrance) : '—'; } },
     { t: '检票设备', k: 'device', r: function (r) { var x = cdLastRec(r); return x ? '<span class="mono">' + esc(x.device) + '</span>' : '—'; } },
@@ -2433,7 +2877,7 @@
   ];
   PAGE.checkDetails = {
     title: '检票过机明细',
-    desc: '票级明细，一行一张票。含实名信息、入口与设备、检票时间与次数；未检票的票也在此列出，检票状态来自通过记录。',
+    desc: '票级明细，一行 = 一张票 × 一个场次（套票按场拆成多行，各场独立核销）。每票可验场次数量按场算，一场只有一次额度，所以状态只有：未使用 / 已使用 / 已拒绝 / 已过期；同一场次能刷几次（进出、复检）由检票事项配置，不影响本场状态。',
     render: function () {
       var m = /[?&]session=([^&]+)/.exec(location.hash || '');
       var ses = m ? decodeURIComponent(m[1]) : '';
@@ -2445,12 +2889,24 @@
           '<span class="sect-src">共 ' + rows.length + ' 条</span>' +
           '<a class="btn btn-sm" href="#/checkDetails" style="margin-left:auto">查看全部场次</a></div></div>'
         : '';
-      return pageHead(this.title, this.desc) + banner +
+      var view = /[?&]view=ticket/.test(location.hash || '');
+      var qs = ses ? '?session=' + encodeURIComponent(ses) : '';
+      var toggle = '<div style="display:flex;gap:6px">' +
+        '<a class="btn btn-sm' + (view ? '' : ' btn-primary') + '" href="#/checkDetails' + qs + '">场次明细</a>' +
+        '<a class="btn btn-sm' + (view ? ' btn-primary' : '') + '" href="#/checkDetails?view=ticket' + (ses ? '&session=' + encodeURIComponent(ses) : '') + '">整票</a></div>';
+      if (view) {
+        var orders = cdOrders(rows);
+        return pageHead(this.title, this.desc, toggle) + banner +
+          panel(toolbar({ placeholder: '搜索订单编号 / 姓名 / 证件号码' }) +
+            table(ORDER_COLS, orders, { click: true }) +
+            '<div class="table-foot">共 ' + orders.length + ' 张票 · 按订单汇总 · 点击行看各场次明细</div>');
+      }
+      return pageHead(this.title, this.desc, toggle) + banner +
         panel(toolbar({
           placeholder: '搜索订单编号 / 证件号码 / 姓名',
           filters: [
-            { label: '入口名称', col: 12, options: ['东入口', '西入口', '贵宾入口', '演职人员通道'] },
-            { label: '检票状态', col: 18, options: ['已检票', '未检票'] }
+            { label: '入口名称', col: 13, options: ['东入口', '西入口', '贵宾入口', '演职人员通道'] },
+            { label: '检票状态', col: 19, options: ['未使用', '已使用', '已拒绝', '已过期'] }
           ],
           actions: '<button class="btn btn-primary" data-act="manualCheck">批量手动检票</button>'
         }) + table(DETAIL_COLS, rows, { sel: true }) +
@@ -2461,6 +2917,45 @@
       var m = /[?&]session=([^&]+)/.exec(location.hash || '');
       var ses = m ? decodeURIComponent(m[1]) : '';
       var rows = ses ? M.checkDetails.filter(function (r) { return r.session === ses; }) : M.checkDetails;
+      if (/[?&]view=ticket/.test(location.hash || '')) {
+        bindRows(cdOrders(rows), function (o) {
+          var st = cdOrderStat(o.order);
+          var sessRows = st.rows.map(function (r) {
+            return '<tr><td class="mono">' + esc(r.session) + '</td><td class="mono">' + esc(r.tn) + '</td>' +
+              '<td>' + esc(r.zone + ' · ' + r.row + r.seat) + '</td>' +
+              '<td>' + cdTimes(r) + ' 次</td>' +
+              '<td>' + pill(cdStatus(r)) + '</td></tr>';
+          }).join('');
+          var recRows = [];
+          st.rows.forEach(function (r) {
+            cdRecords(r.tn).forEach(function (x, i) {
+              var dv = M.devices.filter(function (d) { return d.code === x.device; })[0];
+              recRows.push('<tr><td class="mono">' + esc(r.session) + '</td><td>' + (i + 1) + '</td>' +
+                '<td class="mono">' + esc(x.time) + '</td><td class="mono">' + esc(x.device) + '</td>' +
+                '<td>' + esc(dv ? dv.type : '手动') + '</td><td>' + esc(x.entrance) + '</td>' +
+                '<td>' + esc(x.round || '—') + '</td><td>' + esc(x.operator || '—') + '</td>' +
+                '<td>' + pill(x.result) + '</td><td class="mono">' + esc(x.settle || '—') + '</td></tr>');
+            });
+          });
+          openDrawer(o.name === '—' ? o.order : o.name,
+            o.order + ' · ' + o.project + ' · ' + o.tt,
+            kv([['订单编号', o.order, 'mono'], ['手机号', o.phone],
+              ['整票进度', st.times + ' / ' + st.cap + ' 次 · 覆盖 ' + st.covered + ' / ' + st.rows.length + ' 场'],
+              ['整票状态', st.state], ['最近检票', st.last]]) +
+            '<div class="sect" style="margin-top:14px"><div class="sect-head"><span class="sect-tag">各场次明细</span>' +
+            '<span class="sect-src">一行一个场次 · 各场独立核销</span></div><div class="sect-body">' +
+            '<div class="table-wrap"><table class="data"><thead><tr><th>场次</th><th>票号</th><th>座位</th><th>本场通过</th><th>场次状态</th></tr></thead><tbody>' +
+            sessRows + '</tbody></table></div></div></div>' +
+            '<div class="sect" style="margin-top:14px"><div class="sect-head"><span class="sect-tag">检票记录</span>' +
+            '<span class="sect-src">来源：通过记录 · 一次刷证一条</span></div><div class="sect-body">' +
+            (recRows.length
+              ? '<div class="table-wrap"><table class="data"><thead><tr><th>场次</th><th>序号</th><th>检票时间</th><th>设备编号</th><th>设备类型</th><th>入口</th><th>轮次</th><th>操作人</th><th>结果</th><th>结算号</th></tr></thead><tbody>' +
+                recRows.join('') + '</tbody></table></div>'
+              : '<div class="inline-note">该票尚无检票记录。</div>') + '</div></div>' +
+            '<div class="inline-note" style="margin-top:10px">整票口径：额度按场次算，已验场次 = 有通过记录的场次数 / 这张票覆盖的场次数；全部场次都验过才算「已使用」，只验了一部分是「使用中」。同一场次多次刷卡（进出、复检）只算 1 次核销，由入口规则控制放行次数。</div>');
+        });
+        return;
+      }
       var all = $('#selAll');
       if (all) {
         all.addEventListener('change', function () {
@@ -2491,12 +2986,14 @@
         openDrawer(r.name === '—' ? r.tn : r.name, r.tn + ' · ' + r.project + ' ' + r.session,
           kv([['票号', r.tn, 'mono'], ['订单编号', r.order, 'mono'], ['手机号', r.phone],
             ['座位', r.zone + ' · ' + r.floor + ' · ' + r.row + r.seat], ['票价', r.price],
+            ['票种', (function () { var t = cdTicketType(r); return t ? t.code + ' ' + t.name : '—'; })()],
+            ['每票可验场次数量', (function () { var t = cdTicketType(r); return t ? t.quota + ' 场' : '—'; })()],
             ['实名', r.realname], ['证件号码', r.cert, 'mono'],
             ['检票次数', cdTimes(r) + ' 次'], ['检票状态', cdStatus(r)]]) +
           '<div class="sect" style="margin-top:14px"><div class="sect-head"><span class="sect-tag">检票记录</span>' +
           '<span class="sect-src">来源：通过记录 · 一次刷证一条</span></div>' +
           '<div class="sect-body">' + hist + '</div></div>' +
-          '<div class="inline-note" style="margin-top:10px">同一张票在多个入口刷证会多出记录，但结算按对象去重，只计 1 次（结算号为空表示不重复计次）。</div>');
+          '<div class="inline-note" style="margin-top:10px">同一张票在多个入口刷证会多出记录，但结算按对象去重，只计 1 次（结算号为空表示不重复计次）。整票额度按场次算：每票可验场次数量是这张票能核销几个场次，本行只反映本场的核销次数。</div>');
       });
     }
   };
@@ -2704,7 +3201,7 @@
       { label: '项目', col: 0, options: ['新年音乐会', '天鹅湖'] },
       { label: '推送状态', col: 5, options: ['已推送', '部分失败', '待推送'] }
     ],
-    toolbarActions: '<button class="btn" data-act="kasePushAll">批量推送</button><button class="btn" data-act="export">导出</button>',
+    toolbarActions: '<button class="btn btn-primary" data-act="kasePushAll">批量推送</button><button class="btn" data-act="export">导出</button>',
     cols: [
       { t: '项目', k: 'project' },
       { t: '场次名称', k: 'name' },
@@ -2766,13 +3263,64 @@
 
   /* ================= 导航 ================= */
 
+  /* 用户场景 · 校验说明：把刷证模拟每一步在验什么、怎么构造场景写成页面，和模拟页并排 */
+  PAGE.scenarioDoc = {
+    title: '校验说明',
+    desc: '刷证模拟固定 7 步，任一步拒绝即终止。前 3 步收敛「事项 → 入口规则 → 策略」，后 4 步做账号、时间窗、票种与次数结算。本页只解释判据，操作请去「刷证模拟」。',
+    render: function () {
+      var opts = [
+        ['票号', '决定票种、场次与已核销次数', '检票过机明细里的票'],
+        ['入口', '决定命中哪条入口规则', '入口管理里启用的入口'],
+        ['检票账号', '决定手机端能否检（第 5 步）', '检票账号列表'],
+        ['刷证时间', '决定时间窗校验（第 6 步）', '手动选择，默认开演时间']
+      ];
+      var steps = [
+        ['1', '身份判定', '凭证能否识别出对象', '票码 → 票；身份证 / RFID → 演职人员或普通过机；同时命中票与演职档案 → 双重身份待选择', '凭证无法识别、票号不存在、演职档案已过有效期', '正常票码 / 不存在的票号 / 演职身份证 / 演职 RFID'],
+        ['2', '事项匹配', '这张票归哪个检票事项', '场次型事项优先；该场次没有场次型事项时，回落同项目的项目级事项', '该场次与项目都没有检票事项', 'SE-012（场次事项）/ SE-014（项目级兜底）/ 未配事项场次'],
+        ['3', '入口规则', '这个入口是否服务这张票', '按入口找规则；同一入口可多条，先命中「限定票种且含本票种」，再命中「不限票种」', '该入口没有配置规则', '东入口（不限票种）/ 贵宾入口（限定 VIP+套票）/ 未配规则入口'],
+        ['4', '策略解析', '用哪套时间窗、校验强度、账号范围', '规则显式指定的策略优先；未指定回落全局策略（全局不判账号）', '策略不存在或已停用', 'S-004（限定账号）/ 未指定走全局'],
+        ['5', '账号校验', '当前登录账号能不能检这个场次（仅手机端）', '不限账号放行；限定账号须在名单内；入口设备与三方闸机不判账号', '账号不在名单内；限定账号但 0 个勾选', '张强（在名单）/ 陈岩（不在名单）'],
+        ['6', '时间窗校验', '当前时间是否在可检窗口内', '场次开演时间 ± 策略的开始前 / 开始后分钟数', '早于窗口开始或晚于窗口结束', '开演前 30 分钟 / 开演时刻 / 散场后'],
+        ['7', '票种与次数结算', '票种口径、次数上限与是否计费', '① 事项票种名单 → ② 入口票种名单 → ③ 票种放行次数 → ④ 入口可检总次数 → ⑤ 结算口径（一场只结算一次）', '任一不通过即拒绝；次数按票 + 场 + 入口合计，不按设备', 'VIP 配置 2 次，进出各一次后第三次被拦']
+      ];
+      var cases = [
+        ['正常放行', 'T-88020 标准票', '东入口', '张强', '通过，写入结算', '全部通过'],
+        ['票种不在事项名单', 'T-88301 普通票', '西入口', '刘敏', '拒绝', '第 7 步 · 事项票种名单'],
+        ['票种不在入口名单', 'T-88030 学生票', '贵宾入口', '李敏', '拒绝', '第 7 步 · 入口票种名单'],
+        ['账号不可检', 'T-88021 普通票', '东入口', '陈岩', '拒绝', '第 5 步 · 账号不在名单'],
+        ['入口次数用尽', 'T-88012 VIP（已 2 次）', '东入口', '张强', '拒绝', '第 7 步 · 次数上限'],
+        ['项目级兜底', 'T-88201 普通票（SE-014）', '东入口', '张强', '拒绝', '第 7 步 · 项目级事项票种名单'],
+        ['未配事项', '未配事项场次的票', '任意', '任意', '拒绝', '第 2 步 · 无事项']
+      ];
+      return pageHead(this.title, this.desc) +
+        panel('<div class="panel-body"><div class="table-wrap"><table class="data"><thead><tr><th>选项</th><th>作用</th><th>取值来源</th></tr></thead><tbody>' +
+          opts.map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td></tr>'; }).join('') +
+          '</tbody></table></div></div>', '<h2>可选参数</h2><span class="sect-src">刷证模拟顶部四个下拉</span>') +
+        panel('<div class="panel-body"><div class="table-wrap"><table class="data"><thead><tr><th>步骤</th><th>名称</th><th>在验证什么</th><th>判据</th><th>拒绝条件</th><th>可选场景</th></tr></thead><tbody>' +
+          steps.map(function (r) {
+            return '<tr><td><b>' + esc(r[0]) + '</b></td><td>' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td>' +
+              '<td>' + esc(r[3]) + '</td><td>' + esc(r[4]) + '</td><td>' + esc(r[5]) + '</td></tr>';
+          }).join('') + '</tbody></table></div></div>', '<h2>七步校验</h2><span class="sect-src">任一层拒绝即终止，不再往下走</span>') +
+        panel('<div class="panel-body"><div class="inline-note">下表的票与账号都来自当前演示数据，直接在「刷证模拟」里按这四列选择即可复现。</div>' +
+          '<div class="table-wrap" style="margin-top:10px"><table class="data"><thead><tr><th>场景</th><th>选票</th><th>入口</th><th>账号</th><th>预期结果</th><th>卡在哪一步</th></tr></thead><tbody>' +
+          cases.map(function (r) {
+            return '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td><td>' + esc(r[3]) + '</td>' +
+              '<td>' + esc(r[4]) + '</td><td>' + esc(r[5]) + '</td></tr>';
+          }).join('') + '</tbody></table></div>' +
+          '<a class="btn btn-sm btn-primary" href="#/simulate" style="margin-top:12px">去刷证模拟</a></div>',
+          '<h2>可复现用例</h2><span class="sect-src">基于当前演示数据</span>');
+    },
+    mount: function () {}
+  };
+
   var NAV = [
+    { group: '用户场景', items: [{ k: 'simulate', t: '刷证模拟' }, { k: 'scenarioDoc', t: '校验说明' }] },
     { group: '设备管理', items: [{ k: 'devices', t: '设备列表' }, { k: 'firmware', t: '版本管理' }] },
     { group: '入口管理', items: [{ k: 'entrances', t: '入口列表' }] },
-    { group: '检票事项管理', items: [{ k: 'objects', t: '事项列表' }, { k: 'objectCheck', t: '编辑检票事项' }] },
+    { group: '检票事项管理', items: [{ k: 'objects', t: '事项列表' }, { k: 'objectCheck', t: '编辑检票事项', hide: true }] },
     { group: '检票基础信息', subs: [
-      { group: '检票信息', items: [{ k: 'sources', t: '接入机构' }, { k: 'projects', t: '项目列表' }, { k: 'sessions', t: '场次列表' }, { k: 'ticketTypes', t: '票种列表' }, { k: 'accounts', t: '检票账号' }] },
-      { group: '检票策略', items: [{ k: 'strategies', t: '策略列表' }, { k: 'simulate', t: '刷证模拟（非功能仅演示使用）' }] },
+      { group: '检票信息', items: [{ k: 'sources', t: '接入机构' }, { k: 'projects', t: '项目列表' }, { k: 'sessions', t: '场次列表' }, { k: 'ticketTypes', t: '票种列表' }] },
+      { group: '检票策略', items: [{ k: 'strategies', t: '策略列表' }, { k: 'accounts', t: '检票账号列表' }] },
       { group: '检票数据', items: [{ k: 'records', t: '设备通过记录' }, { k: 'checkDetails', t: '检票过机明细' }] }
     ] },
     { group: '三方闸机检票', subs: [
@@ -2811,13 +3359,14 @@
   function buildNav() {
     $('#nav').innerHTML = NAV.map(function (g) {
       var head = '<div class="nav-label">' + esc(g.group) + '</div>';
+      var visible = function (list) { return list.filter(function (it) { return !it.hide; }); };
       if (g.subs) {
         return '<div class="nav-group">' + head + g.subs.map(function (s) {
           return '<div class="nav-sub"><div class="nav-sub-label">' + esc(s.group) + '</div>' +
-            s.items.map(navAnchor).join('') + '</div>';
+            visible(s.items).map(navAnchor).join('') + '</div>';
         }).join('') + '</div>';
       }
-      return '<div class="nav-group">' + head + g.items.map(navAnchor).join('') + '</div>';
+      return '<div class="nav-group">' + head + visible(g.items).map(navAnchor).join('') + '</div>';
     }).join('');
   }
 
@@ -2881,6 +3430,7 @@
       } else if (a === 'editStrategy') {
         editStrategy(act.dataset.id);
       } else if (a === 'modal-ok') {
+        if (formKey && validateForm().length) { toast(validateForm()[0]); return; }
         var fn = modalAction;
         closeModal();
         if (fn) fn();
@@ -3008,6 +3558,13 @@
         }
         toast('已删除策略 ' + sid);
         closeDrawer(); route();
+      } else if (a === 'toggleAccount') {
+        var accKey = act.dataset.key;
+        var acc = M.checkAccounts.filter(function (x) { return x.account === accKey; })[0];
+        if (!acc) return;
+        acc.status = acc.status === '启用' ? '停用' : '启用';
+        toast('账号 ' + acc.account + ' 已' + acc.status + (acc.status === '停用' ? '，将无法登录检票端' : ''));
+        route(); closeDrawer();
       } else if (a === 'export') {
         toast('已导出当前筛选结果（Mock）');
       } else if (a === 'pushVendor') {
