@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>检票中台分层架构</title>
+<style>
+  :root{--bg:#FFFFFF;--surface:#F8FAFC;--border:#E2E8F0;--muted:#64748B;--brand:#16794C;--brand-soft:#E9F5EF}
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:#FFFFFF}
+  body{font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;color:#0F172A}
+  .page{width:1400px;padding:28px 32px;display:flex;flex-direction:column;gap:10px}
+  .title{font-size:22px;font-weight:700}
+  .sub{font-size:14px;color:var(--muted);margin-top:6px}
+  .layer{border:1px solid var(--border);background:var(--surface);border-radius:12px;padding:16px}
+  .layer.focus{border-color:var(--brand);background:var(--brand-soft)}
+  .layer-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+  .layer-head b{font-size:17px}
+  .cap{font-size:13px;color:var(--muted)}
+  .row{display:flex;gap:12px;flex-wrap:wrap}
+  .node{flex:1 1 240px;min-width:240px;background:#FFFFFF;border:1px solid var(--border);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:3px}
+  .node b{font-size:15px;font-weight:600}
+  .node span{font-size:13px;color:var(--muted)}
+  .node.key{border-color:var(--brand)}
+  .node.key span{color:var(--brand)}
+  .down{align-self:center;color:var(--muted);font-size:14px;line-height:1}
+</style>
+</head>
+<body>
+<div class="page">
+  <div>
+    <div class="title">检票中台 · 分层架构</div>
+    <div class="sub">配置层只有一个写入口；刷证即落记录，票级明细由记录聚合；账号校验只发生在手机端</div>
+  </div>
+
+  <section class="layer">
+    <div class="layer-head"><b>接入与基础数据</b><span class="cap">票务 / 活动系统推送，本地不人工新增项目与场次</span></div>
+    <div class="row">
+      <div class="node"><b>项目 · 场次 · 票种</b><span>接入机构推送，按场次处理</span></div>
+      <div class="node"><b>入口管理</b><span>入口绑定设备，决定可用闸机</span></div>
+      <div class="node"><b>设备管理</b><span>自有 PDA / 三方闸机 / 版本</span></div>
+      <div class="node"><b>人员与过机</b><span>演职档案 · 普通过机规则</span></div>
+      <div class="node"><b>检票账号</b><span>机构账号 · 手机端登录人，只读</span></div>
+    </div>
+  </section>
+  <div class="down">↓</div>
+
+  <section class="layer focus">
+    <div class="layer-head"><b>检票配置</b><span class="cap">唯一写入口：编辑检票事项</span></div>
+    <div class="row">
+      <div class="node"><b>检票事项</b><span>关联项目 / 场次 / 人员 / 过机</span></div>
+      <div class="node key"><b>入口规则</b><span>入口 + 轮次 + 策略 + 该入口可检总次数 + 计次方式 + 计入结算</span></div>
+      <div class="node"><b>策略</b><span>个性化模板 + 账号范围（不限 / 限定），规则未指定回落全局</span></div>
+    </div>
+  </section>
+  <div class="down">↓</div>
+
+  <section class="layer">
+    <div class="layer-head"><b>执行与数据</b><span class="cap">三方闸机与自有设备走同一条记录链</span></div>
+    <div class="row">
+      <div class="node"><b>手机端检票</b><span>策略不限账号，或账号在限定名单内</span></div>
+      <div class="node"><b>三方闸机检票</b><span>凯斯检票包：项目 + 场次 + 票张</span></div>
+      <div class="node"><b>闸机回传</b><span>按票码写通过记录</span></div>
+      <div class="node"><b>设备通过记录</b><span>一次刷证一条</span></div>
+      <div class="node"><b>过机明细 · 报表</b><span>检票时间 / 次数 / 结算</span></div>
+    </div>
+  </section>
+</div>
+</body>
+</html>
