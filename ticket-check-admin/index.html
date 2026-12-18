@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>检票中台 · 配置与运维后台</title>
+<link rel="stylesheet" href="styles.css?v=20261218a">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">检</div>
+      <div class="brand-text">
+        <strong>检票中台</strong>
+        <span>配置与运维</span>
+      </div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="sidebar-foot">
+      <span class="dot"></span>
+      <span>预发布环境</span>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="crumbs" id="crumbs"></div>
+      <div class="topbar-actions">
+        <span class="topbar-meta">原型 · Mock 数据</span>
+        <button class="btn btn-ghost" id="btnSync">刷新执行包</button>
+      </div>
+    </header>
+    <main class="content" id="content"></main>
+  </div>
+</div>
+
+<div class="drawer-mask" id="mask" hidden></div>
+<aside class="drawer" id="drawer" hidden>
+  <div class="drawer-head">
+    <div class="drawer-title-wrap">
+      <h3 id="drawerTitle"></h3>
+      <p id="drawerSub"></p>
+    </div>
+    <button class="icon-btn" id="drawerClose" aria-label="关闭">×</button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+</aside>
+
+<div class="modal-mask" id="modalMask" hidden>
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="modalTitle"></h3>
+      <button class="icon-btn" id="modalClose" aria-label="关闭">×</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-foot">
+      <button class="btn" data-act="modal-cancel">取消</button>
+      <button class="btn btn-primary" data-act="modal-ok">确定</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="mock.js?v=20261218a"></script>
+<script src="app.js?v=20261218a"></script>
+</body>
+</html>
