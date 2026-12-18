@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>检票中台 · 架构图集</title>
+<style>
+  :root{--line:#E2E8F0;--muted:#64748B;--brand:#16794C}
+  *{box-sizing:border-box}
+  body{margin:0;padding:40px 24px;background:#F8FAFC;color:#0F172A;font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif}
+  .wrap{max-width:1120px;margin:0 auto}
+  h1{font-size:24px;margin:0 0 6px}
+  .sub{color:var(--muted);font-size:14px;margin-bottom:26px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(480px,1fr));gap:20px}
+  .item{background:#FFFFFF;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .item img{display:block;width:100%;height:auto;border-bottom:1px solid var(--line);background:#FFFFFF}
+  .meta{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:14px 16px;flex-wrap:wrap}
+  .meta b{font-size:16px}
+  .meta .desc{display:block;font-size:12.5px;color:var(--muted);margin-top:4px;font-weight:400}
+  .links{display:flex;gap:8px;flex-shrink:0}
+  .links a{font-size:13px;text-decoration:none;color:var(--brand);border:1px solid var(--line);border-radius:6px;padding:5px 10px}
+  .links a:hover{border-color:var(--brand)}
+  @media (max-width:560px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>检票中台 · 架构图集</h1>
+  <div class="sub">每张图都有 HTML 交互版（可缩放、可选中文字）与 2 倍高清 PNG。账号校验只在手机端生效。</div>
+  <div class="grid">
+
+    <div class="item">
+      <a href="检票中台-整体架构图.html"><img src="检票中台-整体架构图.png" alt="整体架构图"></a>
+      <div class="meta">
+        <div><b>整体架构图</b><span class="desc">三条入场路径 + 统一事件源；票主线含策略与账号范围、执行通道</span></div>
+        <div class="links"><a href="检票中台-整体架构图.html">交互版</a><a href="检票中台-整体架构图.png">高清 PNG</a></div>
+      </div>
+    </div>
+
+    <div class="item">
+      <a href="刷证到结算-时序图.html"><img src="刷证到结算-时序图.png" alt="刷证到结算时序图"></a>
+      <div class="meta">
+        <div><b>刷证 → 结算 时序图</b><span class="desc">含账号校验与三方闸机回传，共 9 步</span></div>
+        <div class="links"><a href="刷证到结算-时序图.html">交互版</a><a href="刷证到结算-时序图.png">高清 PNG</a></div>
+      </div>
+    </div>
+
+    <div class="item">
+      <a href="检票中台-场景全景图.html"><img src="检票中台-场景全景图.png" alt="场景全景图"></a>
+      <div class="meta">
+        <div><b>场景全景图</b><span class="desc">票 / 演职 / 过机 / 三方闸机 + 检票账号与执行通道</span></div>
+        <div class="links"><a href="检票中台-场景全景图.html">交互版</a><a href="检票中台-场景全景图.png">高清 PNG</a></div>
+      </div>
+    </div>
+
+    <div class="item">
+      <a href="检票中台-分层架构图.html"><img src="检票中台-分层架构图.png" alt="分层架构图"></a>
+      <div class="meta">
+        <div><b>分层架构图</b><span class="desc">接入与基础数据 / 检票配置 / 执行与数据</span></div>
+        <div class="links"><a href="检票中台-分层架构图.html">交互版</a><a href="检票中台-分层架构图.png">高清 PNG</a></div>
+      </div>
+    </div>
+
+    <div class="item">
+      <a href="检票中台-三层判定链.html"><img src="检票中台-三层判定链.png" alt="三层判定链"></a>
+      <div class="meta">
+        <div><b>三层判定链（七步）</b><span class="desc">事项 → 入口规则 → 策略，再到账号、时间窗、次数与结算</span></div>
+        <div class="links"><a href="检票中台-三层判定链.html">交互版</a><a href="检票中台-三层判定链.png">高清 PNG</a></div>
+      </div>
+    </div>
+
+    <div class="item">
+      <a href="飞书画板-SVG版预览.jpg"><img src="飞书画板-SVG版预览.jpg" alt="飞书画板场景图"></a>
+      <div class="meta">
+        <div><b>飞书画板 · 场景图</b><span class="desc">写入飞书原生画板的版本，含账号可检判定</span></div>
+        <div class="links"><a href="飞书画板-场景图.svg">SVG 源</a><a href="飞书画板-SVG版预览.jpg">预览图</a></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</body>
+</html>
