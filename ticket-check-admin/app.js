@@ -3263,36 +3263,62 @@
 
   /* ================= 导航 ================= */
 
-  /* 系统说明 · 流程架构图：把图纸直接嵌进原型，点击可看原图 */
+  /* 系统说明 · 流程架构图：把图纸直接嵌进原型，按三组分开、统一编号，点击可看原图 */
   PAGE.guideDiagrams = {
     title: '流程架构图',
-    desc: '与原型同源的五张架构 / 流程 / 时序图，以及飞书文档里那张原生画板的导出预览。点图看原图，图纸随口径同步更新。',
+    desc: '共 6 张，按三组排列：全景 → 判定与分层 → 执行与来源。点图或「看原图」查看高清原图，图纸随口径同步更新。',
     render: function () {
-      var items = [
-        ['检票中台-整体架构图.png', '整体架构图', '三列：演职旁路 / 票主线 / 普通过机旁路，汇入统一事件源。票主线含事项、入口规则、策略（时间窗 · 校验强度 · 账号范围）与执行通道（手机端 / 入口设备）。'],
-        ['检票中台-三层判定链.png', '三层判定链（七步执行）', '七步与刷证模拟一致：身份 → 事项 → 入口规则 → 策略 → 账号 → 时间窗 → 票种与次数结算。三层收敛，规则不叠加。'],
-        ['检票中台-场景全景图.png', '场景全景图', '票与观众、检票账号与执行通道、演职、普通过机、三方闸机、数据回流六块，标出每类身份的计次、结算与拒绝口径。'],
-        ['检票中台-分层架构图.png', '分层架构图', '接入与基础数据、检票配置、执行与数据三层，看清每个字段与判定分别落在哪一层。'],
-        ['刷证到结算-时序图.png', '刷证到结算时序图', '持证人 → 设备 → 检票服务 → 事项 · 规则 · 策略 → 记录与结算五条生命线，含账号校验与三方闸机回传。'],
-        ['飞书画板-SVG版预览.jpg', '飞书画板 · 场景图', '飞书文档中原生画板的导出预览，与上方场景图同一套口径，可在画板里直接继续编辑。']
+      var groups = [
+        {
+          t: '一 · 全景', range: '图 1 – 图 2',
+          d: '先看系统边界与角色分工，再看六类场景各自的计次、结算与拒绝口径。',
+          items: [
+            ['检票中台-整体架构图.png', '整体架构图', '三列：演职旁路 / 票主线 / 普通过机旁路，汇入统一事件源。票主线含事项、入口规则、策略（时间窗 · 校验强度 · 账号范围）与执行通道（手机端 / 入口设备）。'],
+            ['检票中台-场景全景图.png', '场景全景图', '票与观众、检票账号与执行通道、演职、普通过机、三方闸机、数据回流六块，标出每类身份的计次、结算与拒绝口径。']
+          ]
+        },
+        {
+          t: '二 · 判定与分层', range: '图 3 – 图 4',
+          d: '判定链是主干；分层图说明每个字段与判定分别落在哪一层，改配置时先定位层。',
+          items: [
+            ['检票中台-三层判定链.png', '三层判定链（七步执行）', '七步与刷证模拟一致：身份 → 事项 → 入口规则 → 策略 → 账号 → 时间窗 → 票种与次数结算。三层收敛，规则不叠加。'],
+            ['检票中台-分层架构图.png', '分层架构图', '接入与基础数据、检票配置、执行与数据三层，看清每个字段与判定分别落在哪一层。']
+          ]
+        },
+        {
+          t: '三 · 执行与来源', range: '图 5 – 图 6',
+          d: '一次刷证如何走过服务；最后一张是飞书原始画板的导出预览，口径与场景全景图一致。',
+          items: [
+            ['刷证到结算-时序图.png', '刷证到结算时序图', '持证人 → 设备 → 检票服务 → 事项 · 规则 · 策略 → 记录与结算五条生命线，含账号校验与三方闸机回传。'],
+            ['飞书画板-SVG版预览.jpg', '飞书画板 · 场景图', '飞书文档中原生画板的导出预览，可在画板里直接继续编辑，导出图与本页面同源。']
+          ]
+        }
       ];
+      var no = 0;
       var card = function (it) {
-        var src = 'assets/diagrams/' + it[0];
-        return '<div style="border:1px solid var(--border);border-radius:12px;overflow:hidden;background:#fff">' +
-          '<a href="' + encodeURI(src) + '" target="_blank" rel="noopener" style="display:block">' +
-          '<img src="' + encodeURI(src) + '" alt="' + esc(it[1]) + '" style="display:block;width:100%;height:auto;border-bottom:1px solid var(--border)"></a>' +
-          '<div style="padding:12px 14px">' +
-          '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">' +
-          '<b style="font-size:14px">' + esc(it[1]) + '</b>' +
-          '<a href="' + encodeURI(src) + '" target="_blank" rel="noopener" style="font-size:12px;color:var(--brand);text-decoration:none">看原图</a></div>' +
-          '<div style="color:var(--muted);font-size:12px;line-height:1.65;margin-top:6px">' + esc(it[2]) + '</div>' +
-          '</div></div>';
+        no += 1;
+        var src = encodeURI('assets/diagrams/' + it[0]);
+        return '<figure style="margin:0;display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden">' +
+          '<div style="display:flex;align-items:center;gap:8px;padding:10px 12px;background:#FCFCFD;border-bottom:1px solid var(--line)">' +
+          '<span style="flex:none;font-size:11px;font-weight:600;color:var(--brand);background:#E9F5EF;border-radius:999px;padding:2px 8px">图 ' + no + ' / 6</span>' +
+          '<b style="font-size:13px">' + esc(it[1]) + '</b>' +
+          '<a href="' + src + '" target="_blank" rel="noopener" style="margin-left:auto;font-size:12px;color:var(--brand);text-decoration:none;white-space:nowrap">看原图 ↗</a>' +
+          '</div>' +
+          '<a href="' + src + '" target="_blank" rel="noopener" style="display:block;padding:12px;background:#F8FAFC">' +
+          '<img src="' + src + '" alt="' + esc(it[1]) + '" style="display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff"></a>' +
+          '<figcaption style="padding:10px 12px;border-top:1px solid var(--line);color:var(--muted);font-size:12px;line-height:1.65">' + esc(it[2]) + '</figcaption>' +
+          '</figure>';
       };
       return pageHead(this.title, this.desc) +
-        panel('<div class="panel-body"><div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">' +
-          items.map(card).join('') + '</div>' +
-          '<div class="inline-note" style="margin-top:14px">图片为 2 倍高清图，文件同时放在仓库的 <span class="mono">diagrams/</span> 目录下；若这里只看到空白，说明图片还没同步到本目录的 assets/diagrams。</div></div>',
-          '<h2>全部图纸</h2><span class="sect-src">共 6 张</span>');
+        groups.map(function (g) {
+          return panel('<div class="panel-body">' +
+            '<div style="font-size:12px;color:var(--muted);line-height:1.7;margin-bottom:14px">' + esc(g.d) + '</div>' +
+            '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:22px">' +
+            g.items.map(card).join('') + '</div></div>',
+            '<h2>' + esc(g.t) + '</h2><span class="sect-src">' + esc(g.range) + '</span>');
+        }).join('') +
+        panel('<div class="panel-body"><div class="inline-note">图片为 2 倍高清图，文件同时放在仓库的 <span class="mono">diagrams/</span> 目录下；若这里只看到空白，说明图片还没同步到本目录的 assets/diagrams。</div></div>',
+          '<h2>说明</h2><span class="sect-src">共 6 张 · 三组</span>');
     },
     mount: function () {}
   };
