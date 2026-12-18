@@ -1,0 +1,383 @@
+/* 检票中台 · Mock 数据（无后端，全部本地内存） */
+window.MOCK = {
+
+  theaters: ['北京保利票务发展有限公司-剧院', '深圳文体中心-剧院'],
+  venues: ['大剧场', '歌剧厅', '音乐厅'],
+  halls: ['大剧场-主厅', '大剧场-小剧场', '歌剧厅-池座'],
+  certTypeList: ['身份证', '军官证', '士兵证', '护照', '教育id', '台胞证', '社保卡', '其他'],
+
+  /* 证件级别由演职公司管理，只保留级别名称；有效期属于人员档案，通道规则在入口、设备在入口 */
+  /* 证件级别只定义级别名称：有效期在人员档案上，级别不重复记 */
+  certLevels: [
+    { code:'LV-01', company:'星海舞美有限公司', name:'一级证件', op:'Allochen', opTime:'2026-03-10 15:40' },
+    { code:'LV-02', company:'星海舞美有限公司', name:'二级证件', op:'Allochen', opTime:'2026-03-10 15:42' },
+    { code:'LV-03', company:'城市芭蕾舞团', name:'一级证件', op:'王敏', opTime:'2026-03-11 09:20' },
+    { code:'LV-04', company:'城市芭蕾舞团', name:'临时证件', op:'王敏', opTime:'2026-06-01 10:05' },
+    { code:'LV-05', company:'临时装卸队', name:'临时证件', op:'赵强', opTime:'2026-06-02 08:30' }
+  ],
+
+  /* link 表示这台设备能验什么，单选三值，互斥 */
+  devices: [
+    { code:'GT-A01', mac:'8C:16:45:2A:11:01', name:'一层东侧闸机 1', type:'三方闸机', vendor:'凯斯',
+      theater:'北京保利票务发展有限公司-剧院', link:'验票+演职人员', mode:'双向', axle:'自动 / 人工',
+      firmware:'2.3.1', autoUpgrade:true, partner:'深圳文体', baidu:'',
+      online:'在线', status:'开通', op:'Allochen | 陈岩', opTime:'2026-10-27 15:31' },
+    { code:'GT-A02', mac:'8C:16:45:2A:11:02', name:'一层东侧闸机 2', type:'三方闸机', vendor:'凯斯',
+      theater:'北京保利票务发展有限公司-剧院', link:'仅验票', mode:'仅供入场', axle:'自动 / 人工',
+      firmware:'2.3.1', autoUpgrade:true, partner:'深圳文体', baidu:'',
+      online:'在线', status:'开通', op:'pwwell | 王文龙', opTime:'2026-08-05 15:12' },
+    { code:'PDA-011', mac:'A4:11:9F:03:55:11', name:'40凯斯内置检票闸机', type:'闸机', vendor:'凯斯',
+      theater:'北京保利票务发展有限公司-剧院', link:'验票+演职人员', mode:'双向', axle:'常开',
+      firmware:'2.3.1', autoUpgrade:false, partner:'—', baidu:'',
+      online:'断网', status:'开通', op:'pwwell | 王文龙', opTime:'2026-07-24 09:05' },
+    { code:'PDA-012', mac:'A4:11:9F:03:55:12', name:'14-0D-9C-71-08-D9', type:'PDA', vendor:'自有',
+      theater:'北京保利票务发展有限公司-剧院', link:'仅演职人员', mode:'双向', axle:'常开',
+      firmware:'1.0.0', autoUpgrade:false, partner:'—', baidu:'',
+      online:'断网', status:'开通', op:'Allochen | 陈岩', opTime:'2026-06-16 15:31' },
+    { code:'GT-B01', mac:'8C:16:45:2B:22:01', name:'未配置 14-0D-9C-0B-8-7F', type:'PDA', vendor:'自有',
+      theater:'北京保利票务发展有限公司-剧院', link:'仅验票', mode:'仅供入场', axle:'自动 / 人工',
+      firmware:'1.0.0', autoUpgrade:false, partner:'—', baidu:'',
+      online:'断网', status:'开通', op:'pwwell | 王文龙', opTime:'2026-08-05 15:14' },
+    { code:'GT-B02', mac:'8C:16:45:2B:22:02', name:'已配置 14-0D-9C-0D-A-6A', type:'PDA', vendor:'自有',
+      theater:'北京保利票务发展有限公司-剧院', link:'仅验票', mode:'仅供入场', axle:'自动 / 人工',
+      firmware:'1.0.0', autoUpgrade:true, partner:'—', baidu:'',
+      online:'断网', status:'开通', op:'Allochen | 陈岩', opTime:'2026-06-17 09:31' },
+    { code:'PDA-021', mac:'A4:11:9F:03:66:21', name:'新设备pda', type:'PDA', vendor:'自有',
+      theater:'北京保利票务发展有限公司-剧院', link:'仅验票', mode:'双向', axle:'常开',
+      firmware:'1.0.0', autoUpgrade:true, partner:'—', baidu:'',
+      online:'断网', status:'开通', op:'Allochen | 陈岩', opTime:'2026-06-09 15:10' },
+    { code:'PDA-022', mac:'A4:11:9F:03:66:22', name:'ASDASSSS', type:'PDA', vendor:'自有',
+      theater:'北京保利票务发展有限公司-剧院', link:'仅过机', mode:'双向', axle:'常开',
+      firmware:'1.0.0', autoUpgrade:true, partner:'—', baidu:'',
+      online:'断网', status:'开通', op:'pwwell | 王文龙', opTime:'2026-04-04 16:12' },
+    { code:'PDA-023', mac:'A4:11:9F:03:66:23', name:'pda新新', type:'PDA', vendor:'自有',
+      theater:'北京保利票务发展有限公司-剧院', link:'仅演职人员', mode:'双向', axle:'常开',
+      firmware:'—', autoUpgrade:false, partner:'—', baidu:'',
+      online:'在线', status:'未开通', op:'ly3 | 刘洋', opTime:'2025-11-25 18:13' }
+  ],
+
+  firmware: [
+    { ver:'1.10', type:'手机', link:'https://testcdn.poly.cn/apk/516821042b/24a8d9a2b3c', note:'判',
+      op:'Allochen | 陈岩', opTime:'2023-08-17 17:02:32' },
+    { ver:'5.5', type:'手机', link:'https://testcdn.poly.cn/apk/app-product-release(5).apk', note:'城',
+      op:'zhangwb | zhangwb', opTime:'2023-02-06 10:53:30' },
+    { ver:'1.11121', type:'PDA', link:'https://testcdn.poly.cn/apk/6be19a4b/248caf5c807083', note:'二位',
+      op:'Allochen | 陈岩', opTime:'2023-01-06 17:58:48' },
+    { ver:'1.6', type:'手机', link:'https://testcdn.poly.cn/apk/e1e7a2cf83', note:'6',
+      op:'zx | 周旭', opTime:'2023-01-06 10:36:03' },
+    { ver:'5.5', type:'PDA', link:'https://testcdn.poly.cn/apk/3065aa887b/e43a799b82d03', note:'',
+      op:'pwb|m | 鲍丽好', opTime:'2023-01-06 10:34:28' },
+    { ver:'2.3.1', type:'闸机', link:'https://testcdn.poly.cn/apk/k3-2.3.1.apk', note:'修复离线补传丢包',
+      op:'zx | 周旭', opTime:'2026-11-28 14:20:11' },
+    { ver:'1.8.4', type:'PDA', link:'https://testcdn.poly.cn/apk/pda-1.8.4.apk', note:'优化弱网扫码速度',
+      op:'Allochen | 陈岩', opTime:'2026-11-02 09:41:50' }
+  ],
+
+  /* 通道类型决定可选设备：设备 link 必须是通道类型的子集 */
+  entrances: [
+    { code:'E01', name:'东入口', theater:'北京保利票务发展有限公司-剧院', venue:'大剧场', hall:'大剧场-主厅',
+      channelType:'观众通道', zone:'A 区', floor:'1F',
+      rowPrefixMode:'不限', rowPrefixValue:'', rowSuffixMode:'不包括', rowSuffixValue:'9', parity:'仅单号',
+      devices:['GT-A02','PDA-021'], status:'启用' },
+    { code:'E02', name:'西入口', theater:'北京保利票务发展有限公司-剧院', venue:'大剧场', hall:'大剧场-主厅',
+      channelType:'观众通道', zone:'B 区', floor:'2F',
+      rowPrefixMode:'不包括', rowPrefixValue:'9', rowSuffixMode:'不限', rowSuffixValue:'', parity:'仅双号',
+      devices:['GT-B01','GT-B02'], status:'启用' },
+    { code:'E03', name:'贵宾入口', theater:'北京保利票务发展有限公司-剧院', venue:'大剧场', hall:'大剧场-小剧场',
+      channelType:'混合通道', identityPriority:'闸机提示选择', zone:'VIP 区', floor:'1F',
+      rowPrefixMode:'不限', rowPrefixValue:'', rowSuffixMode:'不限', rowSuffixValue:'', parity:'不限',
+      devices:['PDA-011'], status:'启用' },
+    { code:'E04', name:'演职人员通道', theater:'北京保利票务发展有限公司-剧院', venue:'后台', hall:'后台',
+      channelType:'演职人员通道', zone:'后台', floor:'1F',
+      rowPrefixMode:'不限', rowPrefixValue:'', rowSuffixMode:'不限', rowSuffixValue:'', parity:'不限',
+      devices:['PDA-012'], status:'启用' },
+    { code:'E05', name:'后台过机点', theater:'北京保利票务发展有限公司-剧院', venue:'后台', hall:'后台',
+      channelType:'过机通道', zone:'后台', floor:'1F',
+      rowPrefixMode:'不限', rowPrefixValue:'', rowSuffixMode:'不限', rowSuffixValue:'', parity:'不限',
+      devices:['PDA-022'], status:'启用' }
+  ],
+
+  /* 检票账号 = 手机端登录账号，也是通过记录里的操作人。账号本身不带任何场次权限，
+     只在策略的「可检账号」里被引用；机构里新增账号不会自动获得权限。 */
+  checkAccounts: [
+    { account:'zhangqiang', name:'张强', theater:'北京保利票务发展有限公司-剧院', client:'手机端', status:'启用' },
+    { account:'limin', name:'李敏', theater:'北京保利票务发展有限公司-剧院', client:'手机端', status:'启用' },
+    { account:'wangzhi', name:'王志', theater:'北京保利票务发展有限公司-剧院', client:'手机端', status:'启用' },
+    { account:'liumin', name:'刘敏', theater:'北京保利票务发展有限公司-剧院', client:'手机端', status:'启用' },
+    { account:'zhaoqiang', name:'赵强', theater:'北京保利票务发展有限公司-剧院', client:'手机端', status:'启用' },
+    { account:'chenyan', name:'陈岩', theater:'北京保利票务发展有限公司-剧院', client:'手机端', status:'启用' },
+    { account:'wangwenlong', name:'王文龙', theater:'北京保利票务发展有限公司-剧院', client:'手机端', status:'启用' },
+    { account:'zhoumin', name:'周敏', theater:'北京保利票务发展有限公司-剧院', client:'手机端', status:'停用' }
+  ],
+
+  /* 策略只有两类：全局（全站唯一，自动兜底）与个性化（纯模板，只被对象的入口规则引用）。
+     策略本身不带项目 / 场次作用域：用在哪、怎么用，全部由对象里的入口规则决定。 */
+  strategies: [
+    { id:'S-GLOBAL', name:'剧院默认策略', scope:'全局', isDefault:true,
+      before:120, after:30, level:'仅验票码', unbound:'允许现场绑定', hitPriority:'最近开场优先',
+      updated:'2026-11-20', status:'启用',
+      note:'全站唯一的全局策略，自动兜底，不出现在任何关联下拉里。' },
+    { id:'S-001', name:'新年音乐会方案', scope:'个性化',
+      before:90, after:20, level:'票 + 身份证', unbound:'允许现场绑定', hitPriority:'闸机提示选择',
+      updated:'2026-12-01', status:'启用',
+      accounts:['chenyan', 'wangwenlong'], accMode:'限定账号',
+      note:'含套票，命中多场时由闸机提示选择。账号只有本策略被入口规则显式引用时才生效。' },
+    { id:'S-002', name:'天鹅湖方案', scope:'个性化',
+      before:100, after:25, level:'仅验票码', unbound:'允许现场绑定', hitPriority:'最近开场优先',
+      updated:'2026-11-30', status:'启用',
+      note:'芭蕾舞剧观演节奏较慢，提前 100 分钟开检。' },
+    { id:'S-003', name:'节假日大客流方案', scope:'个性化',
+      before:150, after:45, level:'票 + 身份证', unbound:'拒绝入场', hitPriority:'最早开场优先',
+      updated:'2026-11-25', status:'启用',
+      note:'节假日通用，哪条入口规则要用就在规则上选它。' },
+    { id:'S-004', name:'首场复核方案', scope:'个性化',
+      before:60, after:15, level:'票 + 身份证 + 人脸', unbound:'拒绝入场', hitPriority:'按场次编号顺序',
+      updated:'2026-12-10', status:'启用',
+      accounts:['zhangqiang', 'limin', 'wangzhi'],
+      accMode:'限定账号',
+      note:'首场加强核验，常用于入场第一道口。账号按场次下发，与入口无关。' },
+    { id:'S-005', name:'下午场短窗方案', scope:'个性化',
+      before:45, after:10, level:'票 + 身份证', unbound:'拒绝入场', hitPriority:'最近开场优先',
+      updated:'2026-12-11', status:'启用',
+      accounts:['zhangqiang', 'limin', 'wangzhi'],
+      accMode:'限定账号',
+      note:'下午场检票窗口更短。与首场复核共用同一批账号，同一场次的多个入口共用这一份账号池。' },
+    { id:'S-006', name:'内部彩排方案', scope:'个性化',
+      before:240, after:120, level:'仅验票码', unbound:'允许现场绑定', hitPriority:'闸机提示选择',
+      updated:'2026-11-28', status:'启用',
+      note:'彩排提前 4 小时开检。' }
+  ],
+
+  /* 对象 = 场次级聚合。入口规则是唯一配置单元：一条规则 = 一个入口 + 一套策略 + 一个轮次 +
+     可检次数 + 是否计次 + 是否计费。设备不在规则上，仍由入口承载。 */
+  objects: [
+    { code:'OBJ-0001', name:'新年音乐会 12-20 19:30', type:'场次', project:'新年音乐会', session:'SE-012',
+      staffGroups:['城市芭蕾舞团'], passThrough:'', status:'已编译', updated:'2026-12-10 14:22',
+      rules:[
+        { entrance:'E01', strategy:'S-004', round:'首次入场', limit:1, count:true, settle:true, vendorMode:'三方闸机按厂商去重只记1次' },
+        { entrance:'E03', strategy:'S-005', round:'内场复检', limit:2, count:true, settle:false }
+      ] },
+    { code:'OBJ-0002', name:'新年音乐会 12-21 19:30', type:'场次', project:'新年音乐会', session:'SE-013',
+      staffGroups:['城市芭蕾舞团'], passThrough:'', status:'已编译', updated:'2026-12-01 09:40',
+      rules:[{ entrance:'E01', strategy:'', round:'首次入场', limit:1, count:true, settle:true }] },
+    { code:'OBJ-0003', name:'天鹅湖 01-05 19:30', type:'场次', project:'天鹅湖', session:'SE-020',
+      staffGroups:['城市芭蕾舞团'], passThrough:'', status:'待编译', updated:'—',
+      rules:[{ entrance:'E02', strategy:'', round:'首次入场', limit:1, count:true, settle:true }] },
+    { code:'OBJ-0004', name:'新年音乐会（项目级）', type:'项目', project:'新年音乐会', session:'',
+      staffGroups:[], passThrough:'', status:'待编译', updated:'—',
+      rules:[{ entrance:'E01', strategy:'S-001', round:'全场通用', limit:1, count:true, settle:true, vendorMode:'三方闸机按厂商去重只记1次' }] },
+    { code:'OBJ-0101', name:'舞剧团 · 全体演职人员', type:'演职人员', project:'新年音乐会', session:'',
+      staffGroups:['城市芭蕾舞团'], passThrough:'', status:'已编译', updated:'2026-11-18 10:05',
+      entrance:['E04'] },
+    { code:'OBJ-0201', name:'后台通行 · 舞美组', type:'普通过机', project:'新年音乐会', session:'',
+      staffGroups:[], passThrough:'PT-02', status:'已编译', updated:'2026-11-18 10:07',
+      entrance:['E05'] }
+  ],
+
+  sources: [
+    { code:'SRC-01', name:'保利票务系统', type:'自有子系统', mode:'主动推送', freq:'实时',
+      objects:'3 个项目 · 15 场次', lastSync:'2026-12-10 14:20', status:'启用' },
+    { code:'SRC-02', name:'活动系统', type:'自有子系统', mode:'主动推送', freq:'实时',
+      objects:'2 个项目 · 4 场次', lastSync:'2026-12-09 09:12', status:'启用' },
+    { code:'SRC-03', name:'猫眼票务', type:'三方接入', mode:'定时拉取', freq:'5 分钟',
+      objects:'1 个项目 · 6 场次', lastSync:'2026-12-10 14:15', status:'启用' },
+    { code:'SRC-04', name:'大麦网', type:'三方接入', mode:'定时拉取', freq:'10 分钟',
+      objects:'0 个项目 · 0 场次', lastSync:'2026-12-01 08:00', status:'停用' }
+  ],
+
+  /* 项目只存接入侧事实：编号 / 名称 / 演出起止时间 / 接入机构 / 接入时间。
+     场次数、售票数、处理状态由场次聚合，状态由演出起止时间与今天比较算出来，一律不落库。
+     项目由接入机构自动进来，没有人工操作，因此不存操作人 / 操作时间 */
+  projects: [
+    { code:'P-001', name:'新年音乐会', from:'2026-12-16', to:'2026-12-22', org:'保利票务系统', syncTime:'2026-12-01 09:40' },
+    { code:'P-002', name:'天鹅湖', from:'2027-01-05', to:'2027-01-06', org:'保利票务系统', syncTime:'2026-11-28 16:12' },
+    { code:'P-003', name:'儿童剧 · 小王子', from:'2027-02-01', to:'2027-02-01', org:'活动系统', syncTime:'2026-12-09 09:12' }
+  ],
+
+  sessions: [
+    { code:'SE-012', project:'新年音乐会', name:'12-20 19:30', hall:'大剧场-主厅', tickets:1200,
+      org:'保利票务系统', syncTime:'2026-12-01 10:20', syncStatus:'已处理' },
+    { code:'SE-013', project:'新年音乐会', name:'12-21 19:30', hall:'大剧场-主厅', tickets:1200,
+      org:'保利票务系统', syncTime:'2026-12-01 10:20', syncStatus:'已处理' },
+    { code:'SE-014', project:'新年音乐会', name:'12-22 14:30', hall:'大剧场-主厅', tickets:1200,
+      org:'保利票务系统', syncTime:'2026-12-01 10:20', syncStatus:'已处理' },
+    { code:'SE-015', project:'新年音乐会', name:'12-22 19:30', hall:'大剧场-主厅', tickets:1200,
+      org:'保利票务系统', syncTime:'—', syncStatus:'待处理' },
+    { code:'SE-020', project:'天鹅湖', name:'01-05 19:30', hall:'歌剧厅-池座', tickets:800,
+      org:'猫眼票务', syncTime:'2026-12-10 14:15', syncStatus:'已处理' },
+    { code:'SE-021', project:'天鹅湖', name:'01-06 19:30', hall:'歌剧厅-池座', tickets:800,
+      org:'猫眼票务', syncTime:'2026-12-10 14:15', syncStatus:'已处理' },
+    { code:'SE-030', project:'儿童剧 · 小王子', name:'02-01 10:30', hall:'大剧场-小剧场', tickets:800,
+      org:'活动系统', syncTime:'2026-12-09 09:12', syncStatus:'待处理' }
+  ],
+
+  /* 检票明细：票级视图。入口 / 设备 / 时间 / 次数 / 状态全部由通过记录聚合，票本身不存这些 */
+  checkDetails: [
+    { order:'26112011013', phone:'13777650542', project:'新年音乐会', session:'SE-012', zone:'A 区', floor:'1F', row:'1 排', seat:'1 座', tn:'T-88012', price:'¥380', realname:'实名', name:'张伟', cert:'4401**********1234' },
+    { order:'26082110130', phone:'13501006197', project:'新年音乐会', session:'SE-012', zone:'A 区', floor:'1F', row:'2 排', seat:'5 座', tn:'T-88015', price:'¥280', realname:'实名', name:'李娜', cert:'3101**********8821' },
+    { order:'26072110135', phone:'13798318796', project:'新年音乐会', session:'SE-012', zone:'B 区', floor:'1F', row:'3 排', seat:'7 座', tn:'T-88020', price:'¥280', realname:'非实名', name:'—', cert:'—' },
+    { order:'26072110523', phone:'13787759999', project:'新年音乐会', session:'SE-012', zone:'A 区', floor:'1F', row:'1 排', seat:'2 座', tn:'T-88021', price:'¥380', realname:'实名', name:'王强', cert:'4401**********5512' },
+    { order:'26126140358', phone:'—', project:'新年音乐会', session:'SE-012', zone:'C 区', floor:'2F', row:'5 排', seat:'9 座', tn:'T-88030', price:'¥180', realname:'非实名', name:'—', cert:'—' },
+    { order:'26126141212', phone:'13600001111', project:'新年音乐会', session:'SE-013', zone:'A 区', floor:'1F', row:'2 排', seat:'8 座', tn:'T-88101', price:'¥380', realname:'实名', name:'赵敏', cert:'1101**********2233' },
+    { order:'26126108882', phone:'13600002222', project:'新年音乐会', session:'SE-013', zone:'B 区', floor:'1F', row:'4 排', seat:'3 座', tn:'T-88102', price:'¥280', realname:'非实名', name:'—', cert:'—' },
+    { order:'26126209991', phone:'13600003333', project:'新年音乐会', session:'SE-014', zone:'A 区', floor:'1F', row:'3 排', seat:'4 座', tn:'T-88201', price:'¥380', realname:'实名', name:'陈静', cert:'3201**********4455' },
+    { order:'26126209001', phone:'13600004444', project:'天鹅湖', session:'SE-020', zone:'C 区', floor:'2F', row:'6 排', seat:'2 座', tn:'T-88301', price:'¥280', realname:'非实名', name:'—', cert:'—' },
+    { order:'26126209002', phone:'13600005555', project:'天鹅湖', session:'SE-020', zone:'C 区', floor:'2F', row:'6 排', seat:'3 座', tn:'T-88302', price:'¥280', realname:'实名', name:'刘洋', cert:'4401**********6677' },
+    { order:'26126209003', phone:'13600006666', project:'天鹅湖', session:'SE-020', zone:'A 区', floor:'1F', row:'1 排', seat:'6 座', tn:'T-88303', price:'¥880', realname:'实名', name:'孙丽', cert:'4401**********8899' },
+    { order:'26126209004', phone:'—', project:'天鹅湖', session:'SE-020', zone:'C 区', floor:'2F', row:'7 排', seat:'1 座', tn:'T-88304', price:'¥180', realname:'非实名', name:'—', cert:'—' }
+  ],
+
+  ticketTypes: [
+    { code:'TT-01', name:'VIP 票', session:'SE-012', sessions:'1 场', price:'¥880', quota:1, limit:2, kind:'单场票' },
+    { code:'TT-02', name:'普通票', session:'SE-012', sessions:'1 场', price:'¥380', quota:1, limit:1, kind:'单场票' },
+    { code:'TT-03', name:'学生票', session:'SE-012', sessions:'1 场', price:'¥180', quota:1, limit:1, kind:'单场票' },
+    { code:'TT-10', name:'新年套票（3 场）', session:'SE-012 / 013 / 014', sessions:'3 场', price:'¥1,680', quota:3, limit:1, kind:'固定套票' }
+  ],
+
+  staffCompanies: [
+    { code:'C-01', name:'星海舞美有限公司', people:24, contact:'李建', phone:'13800138001', status:'启用' },
+    { code:'C-02', name:'城市芭蕾舞团', people:38, contact:'王敏', phone:'13900139002', status:'启用' },
+    { code:'C-03', name:'临时装卸队', people:11, contact:'赵强', phone:'13700137003', status:'停用' }
+  ],
+
+  /* staffVerify 是每人自己的核验强度：凭证由身份识别决定；过机明细的「规则」由它生成 */
+  staff: [
+    { code:'ST-001', identityType:'身份证', rfid:'—', name:'张明', certType:'身份证', certNo:'4401**********1234',
+      company:'星海舞美有限公司', certLevel:'一级证件', validFrom:'2026-01-01 00:00', validTo:'2027-06-30 23:59', status:'开通', opTime:'2026-12-01 10:22',
+      staffVerify:{ strength:'人证一致' } },
+    { code:'ST-002', identityType:'RFID', rfid:'E004F6A0B', name:'李伟', certType:'工作证', certNo:'WH-2026-0117',
+      company:'星海舞美有限公司', certLevel:'二级证件', validFrom:'2026-01-01 00:00', validTo:'2027-06-30 23:59', status:'开通', opTime:'2026-11-28 16:05',
+      staffVerify:{ strength:'仅验证' } },
+    { code:'ST-003', identityType:'身份证', rfid:'—', name:'王芳', certType:'身份证', certNo:'3101**********8821',
+      company:'城市芭蕾舞团', certLevel:'一级证件', validFrom:'2026-03-01 00:00', validTo:'2027-03-31 23:59', status:'开通', opTime:'2026-11-20 09:31',
+      staffVerify:{ strength:'人证一致' } },
+    { code:'ST-004', identityType:'RFID', rfid:'E004F6A0C', name:'陈晨', certType:'演员证', certNo:'AC-2025-0032',
+      company:'城市芭蕾舞团', certLevel:'临时证件', validFrom:'2026-01-01 00:00', validTo:'2026-12-20 18:00', status:'关闭', opTime:'2026-11-18 14:47',
+      staffVerify:{ strength:'人证一致' } },
+    { code:'ST-005', identityType:'身份证', rfid:'—', name:'赵强', certType:'身份证', certNo:'4401**********5512',
+      company:'临时装卸队', certLevel:'临时证件', validFrom:'2026-06-01 00:00', validTo:'2026-12-20 23:00', status:'关闭', opTime:'2026-11-10 11:12',
+      staffVerify:{ strength:'仅验证' } },
+    { code:'ST-006', identityType:'身份证', rfid:'—', name:'刘航', certType:'身份证', certNo:'4401**********9911',
+      company:'城市芭蕾舞团', certLevel:'二级证件', validFrom:'2026-01-01 00:00', validTo:'2027-06-30 23:59', status:'开通', opTime:'2026-12-05 09:18',
+      staffVerify:{ strength:'人证一致' } }
+  ],
+
+  passThrough: [
+    { code:'PT-01', name:'演职人员通道', target:'演职人员', credType:'身份证', checkType:'人证一致', validFrom:'2026-12-20 15:00', validTo:'2026-12-20 22:00', status:'启用' },
+    { code:'PT-02', name:'舞美进场', target:'舞美组', credType:'身份证', checkType:'仅验证', validFrom:'2026-12-20 08:00', validTo:'2026-12-20 23:59', status:'启用' },
+    { code:'PT-03', name:'媒体通道', target:'媒体证件', credType:'其他证件', checkType:'人证一致', validFrom:'2026-12-20 17:00', validTo:'2026-12-20 19:30', status:'停用' }
+  ],
+
+  /* 三方闸机（凯斯）：检票包 = 项目 + 场次 + 票张数据一次性推给厂商；票级推送与回传状态在此记录 */
+  kasePackages: [
+    { code:'KP-001', project:'新年音乐会', session:'SE-012', name:'12-20 19:30', showTime:'2026-12-20 19:30',
+      hall:'大剧场-主厅', tickets:1200, pushed:1200, api:'https://kase.poly.cn/api/ticket',
+      op:'Allochen | 陈岩', opTime:'2026-12-10 14:22', status:'已推送' },
+    { code:'KP-002', project:'新年音乐会', session:'SE-013', name:'12-21 19:30', showTime:'2026-12-21 19:30',
+      hall:'大剧场-主厅', tickets:1200, pushed:1180, api:'https://kase.poly.cn/api/ticket',
+      op:'pwwell | 王文龙', opTime:'2026-12-10 15:05', status:'部分失败' },
+    { code:'KP-003', project:'天鹅湖', session:'SE-020', name:'01-05 19:30', showTime:'2027-01-05 19:30',
+      hall:'歌剧厅-池座', tickets:860, pushed:0, api:'https://kase.poly.cn/api/ticket',
+      op:'Allochen | 陈岩', opTime:'2026-12-11 09:40', status:'待推送' }
+  ],
+  /* 票级同步数据：完全照三方接口的票面字段与同步状态，一张票一条 */
+  kaseTickets: [
+    { code:'KT-001', order:'2610231430052115652011', phone:'18501306993', zone:'ASDAFSDFASDFASSDFZXC', floor:'1楼专属包厢等等楼',
+      row:'排的前级前级前级6排', seat:'座位前级前级前级9座', price:'100', tn:'14347626361121', name:'', certType:'', certNo:'',
+      issueTime:'2026-10-23 14:30:11', ticketStatus:'可使用', transmitStatus:'售票', syncStatus:'同步失败',
+      error:'同步失败 · [同步订单流程门1/4] 超时', checkTime:'', device:'', gate:'' },
+    { code:'KT-002', order:'2610231430052115652012', phone:'18501306993', zone:'ASDAFSDFASDFASSDFZXC', floor:'1楼专属包厢等等楼',
+      row:'排的前级前级前级6排', seat:'座位前级前级前级9座', price:'100', tn:'14736574670353', name:'', certType:'', certNo:'',
+      issueTime:'2026-10-23 14:51:32', ticketStatus:'可使用', transmitStatus:'售票', syncStatus:'同步失败',
+      error:'同步失败 · [同步订单流程门1/4] 超时', checkTime:'', device:'', gate:'' },
+    { code:'KT-003', order:'2610301733052115652013', phone:'18501306993', zone:'ASDAFSDFASDFASSDFZXC', floor:'1楼专属包厢等等楼',
+      row:'排的前级前级前级6排', seat:'座位前级前级前级14座', price:'100', tn:'17247412000302', name:'', certType:'', certNo:'',
+      issueTime:'2026-10-30 17:33:14', ticketStatus:'可使用', transmitStatus:'售票', syncStatus:'同步失败',
+      error:'同步失败 · [同步订单流程门1/4] 票务接口返回 500', checkTime:'', device:'', gate:'' },
+    { code:'KT-004', order:'2610301733052115652014', phone:'18501306993', zone:'ASDAFSDFASDFASSDFZXC', floor:'1楼专属包厢等等楼',
+      row:'排的前级前级前级6排', seat:'座位前级前级前级18座', price:'100', tn:'21141641201107', name:'', certType:'', certNo:'',
+      issueTime:'2026-10-30 17:33:15', ticketStatus:'可使用', transmitStatus:'售票', syncStatus:'同步中',
+      error:'', checkTime:'', device:'', gate:'' },
+    { code:'KT-005', order:'2610301733052115652015', phone:'18501306993', zone:'ASDAFSDFASDFASSDFZXC', floor:'1楼专属包厢等等楼',
+      row:'排的前级前级前级6排', seat:'座位前级前级前级16座', price:'100', tn:'21412000400642', name:'', certType:'', certNo:'',
+      issueTime:'2026-10-30 17:33:15', ticketStatus:'可使用', transmitStatus:'售票', syncStatus:'同步中',
+      error:'', checkTime:'', device:'', gate:'' },
+    { code:'KT-006', order:'2610301733052115652016', phone:'18501306993', zone:'ASDAFSDFASDFASSDFZXC', floor:'1楼专属包厢等等楼',
+      row:'排的前级前级前级6排', seat:'座位前级前级前级19座', price:'100', tn:'21412000400699', name:'', certType:'', certNo:'',
+      issueTime:'2026-10-30 17:33:15', ticketStatus:'可使用', transmitStatus:'售票', syncStatus:'已同步',
+      error:'', checkTime:'', device:'', gate:'' },
+    { code:'KT-007', order:'26126209991', phone:'13600003333', zone:'A 区', floor:'1F',
+      row:'3 排', seat:'4 座', price:'380', tn:'T-88201', name:'陈静', certType:'身份证', certNo:'3201**********4455',
+      issueTime:'2026-12-01 09:40:11', ticketStatus:'可使用', transmitStatus:'售票', syncStatus:'同步中',
+      error:'', checkTime:'', device:'', gate:'' },
+    { code:'KT-008', order:'26126209004', phone:'—', zone:'C 区', floor:'2F',
+      row:'7 排', seat:'1 座', price:'180', tn:'T-88304', name:'', certType:'', certNo:'',
+      issueTime:'2026-11-28 16:20:00', ticketStatus:'可使用', transmitStatus:'售票', syncStatus:'同步中',
+      error:'', checkTime:'', device:'', gate:'' }
+  ],
+
+  records: [
+    { id:'R-1001', time:'2026-12-20 19:12:03', device:'GT-A01', entrance:'东入口', credType:'票码',
+      cred:'T-88012', identity:'票', object:'OBJ-0001', round:'首次入场', result:'通过', settle:'ST-1220-0001', operator:'张强' },
+    { id:'R-1002', time:'2026-12-20 19:12:41', device:'PDA-012', entrance:'演职人员通道', credType:'身份证',
+      cred:'4401**********1234', identity:'演职人员', object:'OBJ-0101', round:'—', result:'通过', settle:'—', operator:'李敏',
+      name:'张明', company:'星海舞美有限公司', certLevel:'一级证件',
+      verifyNo:'ST-001', verifyName:'张明 · 演职人员' },
+    { id:'R-1003', time:'2026-12-20 19:13:02', device:'PDA-011', entrance:'贵宾入口', credType:'身份证',
+      cred:'3101**********8821', identity:'双重身份', object:'OBJ-0001 / OBJ-0101', round:'—', result:'待选择', settle:'—', operator:'李敏' },
+    { id:'R-1004', time:'2026-12-20 19:13:30', device:'GT-A02', entrance:'东入口', credType:'票码',
+      cred:'T-88015', identity:'票', object:'OBJ-0001', round:'首次入场', result:'拒绝', settle:'—', operator:'张强' },
+    { id:'R-1005', time:'2026-12-20 19:14:10', device:'GT-A01', entrance:'东入口', credType:'票码',
+      cred:'T-88020', identity:'票', object:'OBJ-0001', round:'首次入场', result:'通过', settle:'ST-1220-0002', operator:'张强' },
+    { id:'R-1006', time:'2026-12-20 19:15:22', device:'PDA-012', entrance:'演职人员通道', credType:'RFID',
+      cred:'E004F6A0B', identity:'演职人员', object:'OBJ-0101', round:'—', result:'通过', settle:'—', operator:'李敏',
+      name:'李伟', company:'星海舞美有限公司', certLevel:'二级证件',
+      verifyNo:'ST-002', verifyName:'李伟 · 演职人员' },
+    { id:'R-1007', time:'2026-12-20 19:16:05', device:'GT-A02', entrance:'东入口', credType:'票码',
+      cred:'T-88021', identity:'票', object:'OBJ-0001', round:'首次入场', result:'通过', settle:'ST-1220-0003', operator:'张强' },
+    { id:'R-1008', time:'2026-12-20 19:18:20', device:'PDA-011', entrance:'贵宾入口', credType:'票码',
+      cred:'T-88012', identity:'票', object:'OBJ-0001', round:'内场复检', result:'通过', settle:'—', operator:'李敏' },
+    { id:'R-1009', time:'2026-12-21 19:05:10', device:'GT-A01', entrance:'东入口', credType:'票码',
+      cred:'T-88101', identity:'票', object:'OBJ-0002', round:'首次入场', result:'通过', settle:'ST-1221-0001', operator:'王志' },
+    { id:'R-1010', time:'2027-01-05 19:20:33', device:'GT-B02', entrance:'西入口', credType:'票码',
+      cred:'T-88302', identity:'票', object:'OBJ-0003', round:'首次入场', result:'通过', settle:'ST-0105-0001', operator:'刘敏' },
+    { id:'R-1011', time:'2027-01-05 19:05:47', device:'GT-B01', entrance:'西入口', credType:'票码',
+      cred:'T-88303', identity:'票', object:'OBJ-0003', round:'首次入场', result:'通过', settle:'ST-0105-0002', operator:'刘敏' },
+    { id:'R-1012', time:'2026-12-20 18:48:12', device:'PDA-012', entrance:'演职人员通道', credType:'身份证',
+      cred:'4401**********9911', identity:'演职人员', object:'OBJ-0101', round:'—', result:'通过', settle:'—', operator:'李敏',
+      name:'刘航', company:'城市芭蕾舞团', certLevel:'二级证件',
+      verifyNo:'ST-006', verifyName:'刘航 · 演职人员' },
+    { id:'R-1013', time:'2026-12-20 18:52:40', device:'PDA-012', entrance:'演职人员通道', credType:'RFID',
+      cred:'E004F6B1C', identity:'演职人员', object:'OBJ-0101', round:'—', result:'拒绝', settle:'—', operator:'李敏',
+      name:'刘航', company:'城市芭蕾舞团', certLevel:'二级证件',
+      verifyNo:'ST-006', verifyName:'刘航 · 演职人员' },
+    { id:'R-1014', time:'2026-12-20 15:20:08', device:'PDA-022', entrance:'后台过机点', credType:'身份证',
+      cred:'4401**********3322', identity:'普通过机', object:'OBJ-0201', round:'—', result:'通过', settle:'—', operator:'赵强',
+      name:'周敏' },
+    { id:'R-1015', time:'2026-12-20 15:41:55', device:'PDA-022', entrance:'后台过机点', credType:'RFID',
+      cred:'E004F6A0B', identity:'普通过机', object:'OBJ-0201', round:'—', result:'通过', settle:'—', operator:'赵强',
+      name:'李伟' },
+    { id:'R-1016', time:'2026-12-20 16:02:31', device:'PDA-022', entrance:'后台过机点', credType:'票码',
+      cred:'T-00000', identity:'普通过机', object:'OBJ-0201', round:'—', result:'拒绝', settle:'—', operator:'赵强',
+      name:'—' }
+  ]
+};
+
+/* 列表页统一补齐「操作人 / 操作时间」，设备、软件版本、证件级别三页已在数据里自带 */
+(function () {
+  var ops = [
+    ['Allochen | 陈岩', '2026-12-10 14:22'],
+    ['pwwell | 王文龙', '2026-12-08 09:31'],
+    ['zx | 周旭', '2026-12-05 16:07'],
+    ['王敏', '2026-11-28 10:15'],
+    ['ly3 | 刘洋', '2026-11-20 11:42']
+  ];
+  ['entrances', 'strategies', 'objects', 'sources', 'projects', 'sessions',
+   'ticketTypes', 'staffCompanies', 'staff', 'certs', 'passThrough', 'records'].forEach(function (k) {
+    (window.MOCK[k] || []).forEach(function (r, i) {
+      var pair = ops[i % ops.length];
+      if (!r.op) r.op = pair[0];
+      if (!r.opTime) r.opTime = r.time || pair[1];
+    });
+  });
+})();
