@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>检票中台整体架构</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #FFFFFF; }
+  body { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; }
+  .wrap { width: 1400px; }
+  svg { display: block; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<svg width="1400" height="810" viewBox="0 0 1400 810" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1 L7 4 L1 7 Z" fill="#94A3B8"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1400" height="810" fill="#FFFFFF"/>
+  <text x="40" y="40" font-size="20" font-weight="700" fill="#0F172A">检票中台 · 整体架构（含演职人员 / 普通过机旁路）</text>
+  <text x="40" y="64" font-size="14" fill="#64748B">三条入场路径共用同一事件源；只有票主线计次并产生结算；检票账号只在手机端校验，入口设备不受限</text>
+
+  <!-- 演职人员旁路 -->
+  <rect x="40" y="88" width="420" height="524" rx="12" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="60" y="120" font-size="16" font-weight="700" fill="#0F172A">演职人员旁路</text>
+  <text x="60" y="142" font-size="14" fill="#64748B">不计次 · 不计费</text>
+
+  <rect x="60" y="160" width="380" height="66" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="76" y="188" font-size="16" font-weight="600" fill="#0F172A">人员档案</text>
+  <text x="76" y="210" font-size="14" fill="#64748B">身份识别 · 核验强度 · 有效期</text>
+  <path d="M250 226 V250" fill="none" stroke="#94A3B8" stroke-width="1.4" marker-end="url(#ar)"/>
+
+  <rect x="60" y="252" width="380" height="66" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="76" y="280" font-size="16" font-weight="600" fill="#0F172A">演职人员型检票事项</text>
+  <text x="76" y="302" font-size="14" fill="#64748B">关联人员组与入口</text>
+  <path d="M250 318 V342" fill="none" stroke="#94A3B8" stroke-width="1.4" marker-end="url(#ar)"/>
+
+  <rect x="60" y="344" width="380" height="66" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="76" y="372" font-size="16" font-weight="600" fill="#0F172A">演职人员通道</text>
+  <text x="76" y="394" font-size="14" fill="#64748B">PDA 刷身份证 / RFID</text>
+  <path d="M250 410 V434" fill="none" stroke="#94A3B8" stroke-width="1.4" marker-end="url(#ar)"/>
+
+  <rect x="60" y="436" width="380" height="66" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="76" y="464" font-size="16" font-weight="600" fill="#0F172A">放行依据</text>
+  <text x="76" y="486" font-size="14" fill="#64748B">证件有效期，不做场次时间窗</text>
+  <path d="M250 502 V526" fill="none" stroke="#94A3B8" stroke-width="1.4" marker-end="url(#ar)"/>
+
+  <rect x="60" y="528" width="380" height="66" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="76" y="556" font-size="16" font-weight="600" fill="#0F172A">设备通过记录</text>
+  <text x="76" y="578" font-size="14" fill="#64748B">身份 = 演职人员</text>
+
+  <!-- 票主线 -->
+  <rect x="490" y="88" width="420" height="524" rx="12" fill="#E9F5EF" stroke="#16794C"/>
+  <text x="510" y="120" font-size="16" font-weight="700" fill="#0F172A">票主线（计费）</text>
+  <text x="510" y="142" font-size="14" fill="#16794C">唯一产生结算的路径</text>
+
+  <rect x="510" y="156" width="380" height="56" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="526" y="180" font-size="16" font-weight="600" fill="#0F172A">项目 · 场次 · 票</text>
+  <text x="526" y="200" font-size="14" fill="#64748B">票务系统推送，按场次处理</text>
+  <path d="M700 212 V232" fill="none" stroke="#94A3B8" stroke-width="1.4" marker-end="url(#ar)"/>
+
+  <rect x="510" y="232" width="380" height="56" rx="8" fill="#FFFFFF" stroke="#16794C"/>
+  <text x="526" y="256" font-size="16" font-weight="600" fill="#0F172A">检票事项</text>
+  <text x="526" y="276" font-size="14" fill="#64748B">场次优先 → 项目级兜底</text>
+  <path d="M700 288 V308" fill="none" stroke="#94A3B8" stroke-width="1.4" marker-end="url(#ar)"/>
+
+  <rect x="510" y="308" width="380" height="56" rx="8" fill="#FFFFFF" stroke="#16794C"/>
+  <text x="526" y="332" font-size="16" font-weight="600" fill="#0F172A">入口规则</text>
+  <text x="526" y="352" font-size="14" fill="#64748B">策略 · 轮次 · 入口可检总次数 · 计次方式</text>
+  <path d="M700 364 V384" fill="none" stroke="#94A3B8" stroke-width="1.4" marker-end="url(#ar)"/>
+
+  <rect x="510" y="384" width="380" height="56" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="526" y="408" font-size="16" font-weight="600" fill="#0F172A">策略</text>
+  <text x="526" y="428" font-size="14" fill="#64748B">时间窗 · 校验强度 · 账号范围（不限 / 限定）</text>
+  <path d="M700 440 V460" fill="none" stroke="#94A3B8" stroke-width="1.4" marker-end="url(#ar)"/>
+
+  <rect x="510" y="460" width="380" height="56" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="526" y="484" font-size="16" font-weight="600" fill="#0F172A">执行通道：手机端 / 入口设备</text>
+  <text x="526" y="504" font-size="14" fill="#64748B">手机端过账号校验；限定 0 个 → 手机不可检</text>
+  <path d="M700 516 V536" fill="none" stroke="#94A3B8" stroke-width="1.4" marker-end="url(#ar)"/>
+
+  <rect x="510" y="536" width="380" height="56" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="526" y="560" font-size="16" font-weight="600" fill="#0F172A">设备通过记录</text>
+  <text x="526" y="580" font-size="14" fill="#64748B">身份 = 票，记录带操作账号，可生成结算号</text>
+
+  <!-- 普通过机旁路 -->
+  <rect x="940" y="88" width="420" height="524" rx="12" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="960" y="120" font-size="16" font-weight="700" fill="#0F172A">普通过机旁路</text>
+  <text x="960" y="142" font-size="14" fill="#64748B">只记通行</text>
+
+  <rect x="960" y="160" width="380" height="66" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="976" y="188" font-size="16" font-weight="600" fill="#0F172A">过机类型与规则</text>
+  <text x="976" y="210" font-size="14" fill="#64748B">有效期 · 核验方式</text>
+  <path d="M1150 226 V250" fill="none" stroke="#94A3B8" stroke-width="1.4" marker-end="url(#ar)"/>
+
+  <rect x="960" y="252" width="380" height="66" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="976" y="280" font-size="16" font-weight="600" fill="#0F172A">普通过机型检票事项</text>
+  <text x="976" y="302" font-size="14" fill="#64748B">关联过机规则与入口</text>
+  <path d="M1150 318 V342" fill="none" stroke="#94A3B8" stroke-width="1.4" marker-end="url(#ar)"/>
+
+  <rect x="960" y="344" width="380" height="66" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="976" y="372" font-size="16" font-weight="600" fill="#0F172A">过机通道</text>
+  <text x="976" y="394" font-size="14" fill="#64748B">仅过机 PDA，不验票</text>
+  <path d="M1150 410 V434" fill="none" stroke="#94A3B8" stroke-width="1.4" marker-end="url(#ar)"/>
+
+  <rect x="960" y="436" width="380" height="66" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="976" y="464" font-size="16" font-weight="600" fill="#0F172A">放行依据</text>
+  <text x="976" y="486" font-size="14" fill="#64748B">过机规则有效期，不核销次数</text>
+  <path d="M1150 502 V526" fill="none" stroke="#94A3B8" stroke-width="1.4" marker-end="url(#ar)"/>
+
+  <rect x="960" y="528" width="380" height="66" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="976" y="556" font-size="16" font-weight="600" fill="#0F172A">设备通过记录</text>
+  <text x="976" y="578" font-size="14" fill="#64748B">身份 = 普通过机</text>
+
+  <!-- 汇合 -->
+  <rect x="40" y="640" width="1320" height="128" rx="12" fill="#F1F5F9" stroke="#E2E8F0"/>
+  <text x="60" y="672" font-size="16" font-weight="700" fill="#0F172A">统一事件源：设备通过记录</text>
+  <text x="330" y="672" font-size="14" fill="#64748B">一次刷证一条，三条路径最终都落到这里</text>
+
+  <rect x="56" y="690" width="300" height="44" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="206" y="717" text-anchor="middle" font-size="14" fill="#0F172A">检票过机明细（票级聚合）</text>
+  <rect x="376" y="690" width="300" height="44" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="526" y="717" text-anchor="middle" font-size="14" fill="#0F172A">演职人员过机明细</text>
+  <rect x="696" y="690" width="300" height="44" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="846" y="717" text-anchor="middle" font-size="14" fill="#0F172A">普通过机明细</text>
+  <rect x="1016" y="690" width="300" height="44" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="1166" y="717" text-anchor="middle" font-size="14" fill="#0F172A">检票统计 / 结算报表</text>
+
+  <text x="60" y="752" font-size="13" fill="#64748B">结算只按身份 = 票、且规则勾选「计入结算」的记录计算；演职人员与普通过机永不计次数、不计费；手机端记录带操作账号，可按账号口径统计。</text>
+</svg>
+</div>
+</body>
+</html>
