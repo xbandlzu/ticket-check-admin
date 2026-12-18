@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>检票中台 · 原型与架构图</title>
+<style>
+  :root{--line:#E2E8F0;--muted:#64748B;--brand:#16794C;--brand-soft:#E9F5EF}
+  *{box-sizing:border-box}
+  body{margin:0;padding:48px 24px;background:#F8FAFC;color:#0F172A;font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif}
+  .wrap{max-width:960px;margin:0 auto}
+  h1{font-size:26px;margin:0 0 8px}
+  .sub{color:var(--muted);font-size:14px;margin-bottom:28px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+  a.card{display:flex;flex-direction:column;gap:6px;background:#FFFFFF;border:1px solid var(--line);border-radius:12px;padding:20px;text-decoration:none;color:inherit;transition:.15s}
+  a.card:hover{border-color:var(--brand);box-shadow:0 6px 18px rgba(15,23,42,.06)}
+  a.card b{font-size:17px}
+  a.card span{font-size:13px;color:var(--muted);line-height:1.6}
+  .tag{display:inline-block;font-size:12px;color:var(--brand);background:var(--brand-soft);border-radius:999px;padding:2px 10px;align-self:flex-start}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>检票中台 · 原型与架构图</h1>
+  <div class="sub">独立检票服务后台（纯静态原型）与配套架构图。原型只做交互与判定演示，数据为 mock。</div>
+  <div class="grid">
+    <a class="card" href="ticket-check-admin/">
+      <span class="tag">可交互原型</span>
+      <b>检票中台后台</b>
+      <span>设备 / 入口 / 检票事项 / 策略 / 三方闸机 / 演职与过机 / 报表，含刷证模拟七步判定</span>
+    </a>
+    <a class="card" href="diagrams/">
+      <span class="tag">架构图</span>
+      <b>架构与场景图集</b>
+      <span>整体架构、时序、场景全景、分层架构、三层判定链，均可查看交互版与高清 PNG</span>
+    </a>
+  </div>
+</div>
+</body>
+</html>
