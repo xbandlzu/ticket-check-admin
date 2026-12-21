@@ -1879,8 +1879,9 @@
       }).join('');
       var staff = M.staffCompanies.map(function (c) {
         var on = pre.staffGroups.indexOf(c.name) >= 0;
-        return '<label class="rule-chk"><input type="checkbox" data-oe-staff="' + esc(c.name) + '"' +
-          (on ? ' checked' : '') + '> ' + esc(c.name) + '</label>';
+        return '<label class="tt-chip' + (on ? ' on' : '') + '">' +
+          '<input type="checkbox" data-oe-staff="' + esc(c.name) + '"' + (on ? ' checked' : '') + '>' +
+          '<span class="tt-name">' + esc(c.name) + '</span></label>';
       }).join('');
       var typeSeg = ['项目', '场次', '演职人员', '普通过机'].map(function (t) {
         return '<label' + (t === pre.type ? ' class="on"' : '') + (OE.lock.type ? ' style="opacity:.55"' : '') +
@@ -1892,32 +1893,33 @@
         (isNew ? '<div class="inline-note">新建检票事项：基本信息填完保存后，下方即可配置入口规则。' +
           (lockSrc ? '当前从' + esc(lockSrc) + '详情进入，事项类型与归属已固定，只需补名称与对应的人员 / 过机。' : '') + '</div>' : '') +
         '<div id="oeErr"></div>' +
-        '<div class="form-grid" style="margin-top:' + (isNew ? '12px' : '0') + '">' +
-        '<div class="field"><label>事项名称 <span class="req"></span></label>' +
-        '<input class="input" id="oe_name" value="' + esc(pre.name) + '" placeholder="如 新年音乐会 12-20 19:30"></div>' +
-        '<div class="field"><label>事项类型</label><div class="seg">' + typeSeg + '</div>' +
+        '<div class="form-grid oe-grid" style="margin-top:' + (isNew ? '12px' : '0') + '">' +
+        '<div class="field"><label>事项类型</label><div class="seg seg-4">' + typeSeg + '</div>' +
         '<span class="hint">' + (OE.lock.type
           ? '事项类型由进入的页面固定为「' + esc(pre.type) + '」，不可修改'
           : '类型决定必填项：项目型必填项目；场次型必填项目 + 场次；演职人员必填人员；普通过机必填过机模式') + '</span></div>' +
+        '<div class="field"><label>事项名称 <span class="req"></span></label>' +
+        '<input class="input" id="oe_name" value="' + esc(pre.name) + '" placeholder="如 新年音乐会 12-20 19:30"></div>' +
         '<div class="field" data-oe="project"><label>关联项目 <span data-oe-req="project"></span></label>' +
         '<select class="select" id="oe_project"' + dis(OE.lock.project) + '>' + projOpts + '</select>' +
         '<span class="hint" data-oe-hint="project"></span></div>' +
         '<div class="field" data-oe="session"><label>关联场次 <span data-oe-req="session"></span></label>' +
         '<select class="select" id="oe_session"' + dis(OE.lock.session) + '>' + sessOpts + '</select>' +
         '<span class="hint" data-oe-hint="session"></span></div>' +
+        '<div class="field" data-oe="ttsw"><label>票种口径</label>' +
+        '<div style="display:flex;align-items:center;gap:8px;height:32px">' +
+        '<button type="button" class="switch' + (pre.ticketMode === '限定' ? ' on' : '') + '" id="oe_tt_switch" aria-label="限定票种"></button>' +
+        '<span style="font-size:12px">限定票种</span></div>' +
+        '<span class="hint">关闭 = 不限票种</span></div>' +
         '<div class="field" data-oe="tt" style="grid-column:1/-1"><label>可通过票种与放行次数</label>' +
-        '<div style="display:flex;gap:18px;margin-bottom:10px">' +
-        '<label class="rule-chk"><input type="radio" name="oe_tt_mode" value="不限"' + (pre.ticketMode !== '限定' ? ' checked' : '') + '> 不限票种</label>' +
-        '<label class="rule-chk"><input type="radio" name="oe_tt_mode" value="限定"' + (pre.ticketMode === '限定' ? ' checked' : '') + '> 限定票种</label>' +
-        '</div>' +
-        '<div id="oe_tt_rows" style="display:flex;flex-direction:column;gap:8px"></div>' +
-        '<div id="oe_tt_add_wrap" style="margin-top:8px"><button class="btn btn-sm" id="oe_tt_add">添加票种</button></div>' +
-        '<span class="hint">不限票种：本场所有票种都按入口规则的可检总次数放行。限定票种：只有勾选的票种能检，并为每个票种设本场放行次数（默认 1 次；VIP 填 2 次即支持进出各一次）；限定但一个都不勾，本场任何票种都检不了。</span></div>' +
+        '<div id="oe_tt_rows"></div>' +
+        '<span class="hint">开启上方「限定票种」后可勾选票种，并给每个勾选的票种设本场放行次数（默认 1 次）；不勾的票种本场不能检。</span></div>' +
         '<div class="field" data-oe="pass"><label>关联过机模式 <span data-oe-req="pass"></span></label>' +
         '<select class="select" id="oe_pass">' + ptOpts + '</select>' +
         '<span class="hint">过机模式的凭证、核验口径与有效期决定放行</span></div>' +
         '<div class="field" data-oe="staff" style="grid-column:1/-1"><label>关联人员（公司 / 人员组） <span data-oe-req="staff"></span></label>' +
-        '<div style="display:flex;gap:14px;flex-wrap:wrap">' + staff + '</div>' +
+        '<div class="tt-pool staff-pool">' + staff + '</div>' +
+        '<span class="hint" id="oe_staff_sum"></span>' +
         '<span class="hint">演职人员事项必须关联至少一个人员组，否则没有放行对象；凭证与核验强度按人员在「演职人员列表」维护</span></div>' +
         '</div>' +
         '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">' +
@@ -1979,6 +1981,7 @@
         show('staff', needStaff, needStaff);
         show('pass', needPass, needPass);
         show('tt', needProj, false);
+        show('ttsw', needProj, false);
         renderTt();
       }
       $$('input[name="oe_type"]').forEach(function (r) {
@@ -2000,74 +2003,119 @@
         if (t === '项目') return pv ? projTicketTypes(pv) : [];
         return [];
       }
+      function ttLimited() {
+        var sw = $('#oe_tt_switch');
+        return !!(sw && sw.classList.contains('on'));
+      }
+      /* 该票种可走的入口次数合计：入口规则配了票种名单时，只算包含它的规则 */
+      function ttSumOf(code) {
+        var ro = OE.code ? M.objects.filter(function (x) { return x.code === OE.code; })[0] : null;
+        var s = 0;
+        ((ro && ro.rules) || []).forEach(function (r) {
+          if (ruleTtMode(r) === '限定' && (r.tickets || []).indexOf(code) < 0) return;
+          s += (+r.limit || 0);
+        });
+        return s;
+      }
+      /* 次数校验单独渲一块：改次数时只刷这块，不重绘票种勾选，避免输入框丢焦点 */
+      function ttWarn() {
+        var w = $('#oe_tt_warn');
+        if (!w) return;
+        var chk = ttRows.filter(function (l) { return l.tt; }).map(function (l) {
+          var s = ttSumOf(l.tt), v = (+l.times || 1);
+          return { tt: ttLabel(l.tt), v: v, s: s, low: s > 0 && v < s };
+        });
+        if (!chk.length) {
+          w.innerHTML = alertBar('<b>校验</b>　限定了票种但一个都没勾：本场任何票种都检不了；请至少勾一个票种，或改回不限票种。', 'error');
+          return;
+        }
+        var lows = chk.filter(function (c) { return c.low; });
+        w.innerHTML = alertBar(
+          '<b>次数校验</b>　' + chk.map(function (c) { return c.tt + ' 配置 ' + c.v + ' 次 / 可走入口合计 ' + c.s + ' 次'; }).join('；') + '。' +
+          (lows.length
+            ? '低于合计的票种会在入口额度用完前先被票种上限截断：' + lows.map(function (c) { return c.tt; }).join('、') + '；若是有意收紧可忽略。'
+            : '均不低于可走入口次数合计，票种上限不会提前截断入口额度。'),
+          'warn');
+      }
+      /* 票种直接以勾选卡片列出：勾上即加一行并出现次数输入，省掉「添加票种 → 下拉选票种」两步 */
       function renderTt() {
         var box = $('#oe_tt_rows');
         if (!box) return;
         if (!ttRows) ttRows = [];
-        var mode = (document.querySelector('input[name="oe_tt_mode"]:checked') || {}).value || '不限';
-        var wrap = $('#oe_tt_add_wrap');
-        if (wrap) wrap.style.display = mode === '限定' ? '' : 'none';
-        if (mode === '不限') {
+        if (!ttLimited()) {
           box.innerHTML = alertBar('<b>票种口径</b>　不限票种：本场所有票种都按入口规则的可检总次数放行，没有票种级的次数上限；需要给某些票种单独限次时切到「限定票种」。', 'info');
           return;
         }
         var pool = ttPool();
-        if (!ttRows.length) {
-          box.innerHTML = alertBar('<b>校验</b>　限定了票种但一个都没勾：本场任何票种都检不了；请添加票种，或改回不限票种。', 'error');
+        var extra = ttRows.filter(function (l) {
+          return l.tt && !pool.some(function (t) { return t.code === l.tt; });
+        });
+        var items = pool.map(function (t) { return { code: t.code, name: t.name, price: t.price }; })
+          .concat(extra.map(function (l) { return { code: l.tt, name: ttLabel(l.tt) + '（已不在本场票种内）', price: '' }; }));
+        if (!items.length) {
+          box.innerHTML = alertBar('<b>票种口径</b>　当前场次 / 项目还没有推送票种：先在「票种列表」确认票种已同步，没有票种就无从限定。', 'warn');
           return;
         }
-        box.innerHTML = ttRows.map(function (l, i) {
-          var inPool = pool.some(function (t) { return t.code === l.tt; });
-          var opts = '<option value="">选择票种</option>' + pool.map(function (t) {
-            return '<option value="' + esc(t.code) + '"' + (t.code === l.tt ? ' selected' : '') + '>' +
-              esc(t.code + ' ' + t.name + ' · ' + t.price) + '</option>';
-          }).join('');
-          if (l.tt && !inPool) {
-            opts += '<option value="' + esc(l.tt) + '" selected>' + esc(l.tt + '（已不在本场票种内）') + '</option>';
-          }
-          return '<div class="tt-row" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">' +
-            '<select class="select oe-tt-code" style="max-width:320px">' + opts + '</select>' +
-            '<input class="input oe-tt-times" type="number" min="1" max="9" style="width:110px" value="' + (l.times || 1) + '">' +
-            '<span style="font-size:12px;color:#64748B">次 / 场</span>' +
-            '<button class="btn btn-sm oe-tt-del" data-i="' + i + '">删除</button></div>';
-        }).join('');
-        $$('.oe-tt-del').forEach(function (b) {
-          b.addEventListener('click', function () { ttRows.splice(+b.dataset.i, 1); renderTt(); });
-        });
-        var ro = OE.code ? M.objects.filter(function (x) { return x.code === OE.code; })[0] : null;
-        /* 该票种可走的入口次数合计：入口规则配了票种名单时，只算包含它的规则 */
-        var sumOf = function (code) {
-          var s = 0;
-          ((ro && ro.rules) || []).forEach(function (r) {
-            if (ruleTtMode(r) === '限定' && (r.tickets || []).indexOf(code) < 0) return;
-            s += (+r.limit || 0);
-          });
-          return s;
-        };
-        var chk = ttRows.filter(function (l) { return l.tt; }).map(function (l) {
-          var s = sumOf(l.tt), v = (+l.times || 1);
-          return { tt: ttLabel(l.tt), v: v, s: s, low: s > 0 && v < s };
-        });
-        if (chk.length) {
-          var lows = chk.filter(function (c) { return c.low; });
-          box.insertAdjacentHTML('beforeend', alertBar(
-            '<b>次数校验</b>　' + chk.map(function (c) { return c.tt + ' 配置 ' + c.v + ' 次 / 可走入口合计 ' + c.s + ' 次'; }).join('；') + '。' +
-            (lows.length
-              ? '低于合计的票种会在入口额度用完前先被票种上限截断：' + lows.map(function (c) { return c.tt; }).join('、') + '；若是有意收紧可忽略。'
-              : '均不低于可走入口次数合计，票种上限不会提前截断入口额度。'),
-            'warn'));
-        }
+        box.innerHTML = '<div class="tt-pool">' + items.map(function (t) {
+          var row = ttRows.filter(function (l) { return l.tt === t.code; })[0];
+          return '<label class="tt-chip' + (row ? ' on' : '') + '">' +
+            '<input type="checkbox" data-tt="' + esc(t.code) + '"' + (row ? ' checked' : '') + '>' +
+            '<span class="tt-code">' + esc(t.code) + '</span>' +
+            '<span class="tt-name">' + esc(t.name) + '</span>' +
+            (t.price ? '<span class="tt-price">' + esc(t.price) + '</span>' : '') +
+            (row ? '<span class="tt-times"><input class="input" type="number" min="1" max="9" data-tt-times="' + esc(t.code) +
+              '" value="' + (row.times || 1) + '"> 次 / 场</span>' : '') +
+            '</label>';
+        }).join('') + '</div><div id="oe_tt_warn" style="margin-top:10px"></div>';
+        ttWarn();
       }
-      var ttAdd = $('#oe_tt_add');
-      if (ttAdd) ttAdd.addEventListener('click', function () { ttRows.push({ tt: '', times: 1 }); renderTt(); });
-      $$('input[name="oe_tt_mode"]').forEach(function (r) {
-        r.addEventListener('change', renderTt);
+      var ttBox = $('#oe_tt_rows');
+      if (ttBox) {
+        ttBox.addEventListener('change', function (e) {
+          var cb = e.target.closest ? e.target.closest('[data-tt]') : null;
+          if (!cb) return;
+          var code = cb.dataset.tt;
+          if (cb.checked) {
+            if (!ttRows.some(function (l) { return l.tt === code; })) ttRows.push({ tt: code, times: 1 });
+          } else {
+            ttRows = ttRows.filter(function (l) { return l.tt !== code; });
+          }
+          renderTt();
+        });
+        ttBox.addEventListener('input', function (e) {
+          var num = e.target.closest ? e.target.closest('[data-tt-times]') : null;
+          if (!num) return;
+          var row = ttRows.filter(function (l) { return l.tt === num.dataset.ttTimes; })[0];
+          if (row) row.times = +num.value || 1;
+          ttWarn();
+        });
+      }
+      var ttSw = $('#oe_tt_switch');
+      if (ttSw) ttSw.addEventListener('click', function () {
+        ttSw.classList.toggle('on');
+        renderTt();
+        oeValidate();
       });
       ['oe_project', 'oe_session'].forEach(function (id) {
         var el = $('#' + id);
         if (el) el.addEventListener('change', function () { renderTt(); });
       });
       renderTt();
+
+      /* 人员组勾选计数：名字长短不一，网格排布后仍要知道自己选了几家 */
+      function updateStaffSum() {
+        $$('[data-oe-staff]').forEach(function (c) {
+          if (c.closest('label')) c.closest('label').classList.toggle('on', c.checked);
+        });
+        var picked = $$('[data-oe-staff]').filter(function (c) { return c.checked; });
+        var sum = $('#oe_staff_sum');
+        if (sum) {
+          sum.textContent = '已选 ' + picked.length + ' 个人员组' +
+            (picked.length ? '：' + picked.map(function (c) { return c.dataset.oeStaff; }).join(' / ') : '');
+        }
+      }
+      $$('[data-oe-staff]').forEach(function (c) { c.addEventListener('change', updateStaffSum); });
+      updateStaffSum();
 
       /* 事项表单实时校验：红条常驻，全部通过后自动清空（放行） */
       function oeValidate() {
@@ -2086,8 +2134,8 @@
         if (t === '演职人员' && !groups.length) errs.push('演职人员事项必须关联至少一个人员组');
         if (t === '普通过机' && !pt) errs.push('普通过机事项必须关联过机模式');
         if (t === '场次' || t === '项目') {
-          var mode = (document.querySelector('input[name="oe_tt_mode"]:checked') || {}).value || '不限';
-          if (mode === '限定') {
+          var limited = ttLimited();
+          if (limited) {
             if (!ttRows.length) errs.push('限定了票种但一个都没勾：本场任何票种都检不了');
             ttRows.forEach(function (l) {
               if (!l.tt) errs.push('有票种行还没选票种');
@@ -2126,14 +2174,9 @@
         var pt = $('#oe_pass') ? $('#oe_pass').value : '';
         var groups = $$('[data-oe-staff]').filter(function (c) { return c.checked; })
           .map(function (c) { return c.dataset.oeStaff; });
-        var lims = [], limBad = false;
-        $$('#oe_tt_rows .oe-tt-code').forEach(function (sel) {
-          if (!sel.value) return;
-          var row = sel.closest('.tt-row');
-          var inp = row ? row.querySelector('.oe-tt-times') : null;
-          var tm = inp ? +inp.value : 1;
-          if (!(tm >= 1)) limBad = true;
-          lims.push({ tt: sel.value, times: tm });
+        /* 票种勾选即 ttRows，保存时直接落库，不再从下拉里二次收集 */
+        var lims = ttRows.filter(function (l) { return l.tt; }).map(function (l) {
+          return { tt: l.tt, times: +l.times || 1 };
         });
         var errs = oeValidate();
         if (errs.length) { toast(errs[0]); return; }
@@ -2169,9 +2212,9 @@
         o.passThrough = t === '普通过机' ? pt : '';
         o.staffGroups = t === '演职人员' ? groups : [];
         /* 项目 / 场次的入口由入口规则聚合；演职 / 普通过机的通行入口在「配置入口规则」弹窗里维护 */
-        var ttMode = (document.querySelector('input[name="oe_tt_mode"]:checked') || {}).value || '不限';
-        o.ticketMode = (t === '场次' || t === '项目') ? ttMode : '不限';
-        o.ticketLimits = (t === '场次' || t === '项目') && ttMode === '限定' ? lims : [];
+        var tkMode = ttLimited() ? '限定' : '不限';
+        o.ticketMode = (t === '场次' || t === '项目') ? tkMode : '不限';
+        o.ticketLimits = (t === '场次' || t === '项目') && tkMode === '限定' ? lims : [];
         o.status = '待编译';
         o.updated = nowStr();
         objPickCode = o.code;
