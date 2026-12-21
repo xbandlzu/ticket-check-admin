@@ -1936,7 +1936,7 @@
 
       return pageHead(this.title, this.desc,
         picker +
-        '<span id="objActs" style="display:contents">' + (!isNew && (o.type === '场次' || o.type === '项目')
+        '<span id="objActs" style="display:contents">' + (!isNew
           ? '<button class="btn" data-act="editRules">配置入口规则</button>' : '') + '</span>' +
         (isNew ? '' : '<button class="btn btn-primary" data-act="compile">重新编译</button>')) +
         panel('<div class="panel-body">' + formHtml + '</div>',
@@ -2168,6 +2168,7 @@
         o.session = t === '项目' ? '' : sv;
         o.passThrough = t === '普通过机' ? pt : '';
         o.staffGroups = t === '演职人员' ? groups : [];
+        /* 项目 / 场次的入口由入口规则聚合；演职 / 普通过机的通行入口在「配置入口规则」弹窗里维护 */
         var ttMode = (document.querySelector('input[name="oe_tt_mode"]:checked') || {}).value || '不限';
         o.ticketMode = (t === '场次' || t === '项目') ? ttMode : '不限';
         o.ticketLimits = (t === '场次' || t === '项目') && ttMode === '限定' ? lims : [];
@@ -2723,6 +2724,112 @@
     if (!ruleDraft.length) ruleDraft.push({ entrance: M.entrances[0].code, round: '首次入场', strategy: '', limit: 1, count: true, settle: true, vendorMode: '不计入' });
     paintRules();
     modalAction = saveRules;
+    $('#modalMask').hidden = false;
+  }
+
+  /* ================= 通行入口弹窗（演职人员 / 普通过机） ================= */
+  /* 与票类对象共用「配置入口规则」按钮，但弹窗内容不同：不配策略 / 次数 / 票种，
+     只选这组身份能从哪些入口过——空间与设备仍由入口侧承载，事项只存编号。 */
+  var entRuleObj = null;
+  function entRuleAllow(o) {
+    return o && o.type === '普通过机' ? ['过机通道'] : ['演职人员通道', '混合通道'];
+  }
+  function entRulePool(o) {
+    var allow = entRuleAllow(o);
+    var picked = entArr(o.entrance);
+    return M.entrances.filter(function (e) {
+      return allow.indexOf(e.channelType) >= 0 || picked.indexOf(e.code) >= 0;
+    });
+  }
+  function entPicks() {
+    return $$('[data-ent-pick]').filter(function (c) { return c.checked; }).map(function (c) { return c.value; });
+  }
+  function validateEntRules() {
+    var picks = entPicks();
+    var sum = $('#entSum');
+    if (sum) {
+      sum.textContent = '已选 ' + picks.length + ' 个入口' +
+        (picks.length ? '：' + picks.map(entName).join(' / ') : '（未选）');
+    }
+    var box = $('#entErr');
+    if (!box) return [];
+    var errs = [];
+    if (!picks.length) errs.push('至少选择一个通行入口，否则该事项没有可通行设备');
+    var noDev = picks.filter(function (code) {
+      var e = entOf(code);
+      return e && !entDevices(e).length;
+    });
+    if (noDev.length) errs.push('入口 ' + noDev.join('、') + ' 还没有绑定设备，配了也过不了机');
+    box.innerHTML = errs.length
+      ? alertBar('<b>' + (picks.length ? '提示' : '校验未通过') + '</b>　' + errs.join('；'), picks.length ? 'warn' : 'error')
+      : '';
+    return errs;
+  }
+  function paintEntRules() {
+    var o = entRuleObj;
+    if (!o) return;
+    var allow = entRuleAllow(o);
+    var picked = entArr(o.entrance);
+    $('#modalMask').classList.add('wide');
+    $('#modalTitle').textContent = (o.type === '普通过机' ? '配置过机通行入口' : '配置演职人员通行入口') + ' · ' + o.code;
+    var rows = entRulePool(o).map(function (e) {
+      var devs = entDevices(e);
+      var bad = allow.indexOf(e.channelType) < 0;
+      return '<tr>' +
+        '<td class="sel"><input type="checkbox" data-ent-pick value="' + esc(e.code) + '"' +
+        (picked.indexOf(e.code) >= 0 ? ' checked' : '') + (bad ? ' disabled' : '') + '></td>' +
+        '<td class="mono">' + esc(e.code) + '</td>' +
+        '<td>' + esc(e.name) + '</td>' +
+        '<td>' + pill(e.channelType) + (bad ? ' <span class="sect-src">通道不匹配</span>' : '') + '</td>' +
+        '<td>' + esc((e.zone || '—') + ' · ' + (e.floor || '—')) + '</td>' +
+        '<td>' + (devs.length ? esc(devs.map(function (d) { return d.code; }).join(' / '))
+          : '<span style="color:#B54708">未绑定设备</span>') + '</td>' +
+        '<td>' + pill(e.status) + '</td></tr>';
+    }).join('');
+    $('#modalBody').innerHTML =
+      '<div class="inline-note">一个事项 = 一组通行入口。这里只选「从哪个点过」，入口的空间规则、闸机与设备仍在「入口列表 / 设备列表」维护，事项不重复存。' +
+      (o.type === '普通过机'
+        ? '普通过机只列「过机通道」的入口：只记通行、不核销次数。'
+        : '演职人员只列「演职人员通道」与「混合通道」的入口：凭证与核验强度在「演职人员列表」按人维护。') +
+      '未选任何入口 = 没有可通行设备，刷证不会命中本事项。</div>' +
+      '<div class="alert alert-info"><b>通道与设备</b>　通道类型与设备连接类型一一对应：过机通道只绑「仅过机」设备，演职人员通道只绑「仅演职人员」设备，混合通道绑「验票+演职人员」设备；要改通道类型请去入口编辑，不在这里改。</div>' +
+      '<div id="entErr"></div>' +
+      '<div class="table-wrap" style="margin-top:12px"><table class="data"><thead><tr>' +
+      '<th class="sel"></th><th>入口编号</th><th>入口名称</th><th>通道类型</th><th>空间</th><th>设备</th><th>状态</th>' +
+      '</tr></thead><tbody>' +
+      (rows || '<tr><td colspan="7">当前没有可用入口，请先到「入口列表」新增对应通道类型的入口</td></tr>') +
+      '</tbody></table></div>' +
+      '<div class="inline-note" id="entSum" style="margin-top:12px"></div>';
+    var mb = $('#modalBody');
+    if (mb) mb.onchange = function () { validateEntRules(); };
+    validateEntRules();
+  }
+  function keepEntOpen() {
+    modalAction = saveEntRules;
+    $('#modalMask').classList.add('wide');
+    $('#modalMask').hidden = false;
+  }
+  function saveEntRules() {
+    var o = entRuleObj;
+    if (!o) return;
+    var picks = entPicks();
+    if (!picks.length) {
+      toast('至少选择一个通行入口');
+      keepEntOpen();
+      return;
+    }
+    o.entrance = picks;
+    o.updated = nowStr();
+    toast('已保存 ' + picks.length + ' 个通行入口（' + o.code + '）');
+    closeDrawer();
+    route();
+  }
+  function openEntRulesEditor(code) {
+    var o = M.objects.filter(function (x) { return x.code === code; })[0];
+    if (!o) return;
+    entRuleObj = o;
+    paintEntRules();
+    modalAction = saveEntRules;
     $('#modalMask').hidden = false;
   }
 
@@ -3513,6 +3620,10 @@
             return;
           }
         }
+        if (co && (co.type === '演职人员' || co.type === '普通过机') && !entArr(co.entrance).length) {
+          toast('该事项还没有通行入口，编译后没有可下发的过机点');
+          return;
+        }
         if (co) { co.status = '已编译'; co.updated = nowStr(); }
         toast('执行包已重新编译');
         route();
@@ -3531,8 +3642,10 @@
         var pk = $('#objPick');
         var po = pk ? M.objects.filter(function (x) { return x.code === pk.value; })[0]
           : M.objects.filter(function (x) { return x.code === objPickCode; })[0];
-        if (!po || (po.type !== '场次' && po.type !== '项目')) { toast('只有场次型或项目型检票事项可配置入口规则'); }
-        else openRulesEditor(po.code);
+        if (!po) { toast('请先选择检票事项'); }
+        else if (po.type === '场次' || po.type === '项目') openRulesEditor(po.code);
+        else if (po.type === '演职人员' || po.type === '普通过机') openEntRulesEditor(po.code);
+        else toast('该类型暂不支持配置入口');
       } else if (a === 'ruleAdd') {
         syncRuleDraft();
         ruleDraft.push({ entrance: M.entrances[0].code, round: '', strategy: '', limit: 1, count: true, settle: true });
