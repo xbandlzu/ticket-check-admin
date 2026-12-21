@@ -53,7 +53,11 @@ window.MOCK = {
     { code:'PDA-023', mac:'A4:11:9F:03:66:23', name:'pda新新', type:'PDA', vendor:'自有',
       theater:'北京保利票务发展有限公司-剧院', link:'仅演职人员', mode:'双向', axle:'常开',
       firmware:'—', autoUpgrade:false, partner:'—', baidu:'',
-      online:'在线', status:'未开通', op:'ly3 | 刘洋', opTime:'2025-11-25 18:13' }
+      online:'在线', status:'未开通', op:'ly3 | 刘洋', opTime:'2025-11-25 18:13' },
+    { code:'PDA-024', mac:'A4:11:9F:03:66:24', name:'后台过机 PDA 2', type:'PDA', vendor:'自有',
+      theater:'北京保利票务发展有限公司-剧院', link:'仅过机', mode:'双向', axle:'常开',
+      firmware:'1.0.0', autoUpgrade:false, partner:'—', baidu:'',
+      online:'在线', status:'开通', op:'pwwell | 王文龙', opTime:'2026-12-21 10:20' }
   ],
 
   firmware: [
@@ -94,7 +98,11 @@ window.MOCK = {
     { code:'E05', name:'后台过机点', theater:'北京保利票务发展有限公司-剧院', venue:'后台', hall:'后台',
       channelType:'过机通道', zone:'后台', floor:'1F',
       rowPrefixMode:'不限', rowPrefixValue:'', rowSuffixMode:'不限', rowSuffixValue:'', parity:'不限',
-      devices:['PDA-022'], status:'启用' }
+      devices:['PDA-022'], status:'启用' },
+    { code:'E06', name:'后台过机点2', theater:'北京保利票务发展有限公司-剧院', venue:'后台', hall:'后台-卸货区',
+      channelType:'过机通道', zone:'后台', floor:'B1',
+      rowPrefixMode:'不限', rowPrefixValue:'', rowSuffixMode:'不限', rowSuffixValue:'', parity:'不限',
+      devices:['PDA-024'], status:'启用' }
   ],
 
   /* 检票账号 = 手机端登录账号，也是通过记录里的操作人。账号本身不带任何场次权限，
