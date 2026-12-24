@@ -12,7 +12,7 @@
 </head>
 <body>
 <div class="wrap">
-<svg width="1440" height="860" viewBox="0 0 1440 860" xmlns="http://www.w3.org/2000/svg">
+<svg width="1440" height="880" viewBox="0 0 1440 880" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <marker id="sar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
       <path d="M1 1 L7 4 L1 7 Z" fill="#64748B"/>
@@ -22,9 +22,9 @@
     </marker>
   </defs>
 
-  <rect x="0" y="0" width="1440" height="860" fill="#FFFFFF"/>
-  <text x="40" y="44" font-size="20" font-weight="700" fill="#0F172A">刷证 → 结算 时序（含账号校验与三方闸机回传）</text>
-  <text x="40" y="70" font-size="14" fill="#64748B">三方闸机与自有设备走同一条时序，只有设备与凭证不同；账号校验只发生在手机端</text>
+  <rect x="0" y="0" width="1440" height="880" fill="#FFFFFF"/>
+  <text x="40" y="44" font-size="20" font-weight="700" fill="#0F172A">刷证 → 结算 时序（设备 → 规则，含账号校验与三方闸机回传）</text>
+  <text x="40" y="70" font-size="14" fill="#64748B">三方闸机与自有设备走同一条时序，只有设备与凭证不同；设备只属于一条规则，账号校验只发生在手机端</text>
 
   <!-- 生命线 -->
   <rect x="60" y="96" width="180" height="40" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
@@ -34,51 +34,55 @@
   <rect x="560" y="96" width="180" height="40" rx="8" fill="#E9F5EF" stroke="#16794C"/>
   <text x="650" y="121" text-anchor="middle" font-size="15" fill="#0F172A">检票服务</text>
   <rect x="810" y="96" width="200" height="40" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
-  <text x="910" y="121" text-anchor="middle" font-size="15" fill="#0F172A">事项 · 规则 · 策略</text>
+  <text x="910" y="115" text-anchor="middle" font-size="15" fill="#0F172A">规则</text>
+  <text x="910" y="131" text-anchor="middle" font-size="12" fill="#64748B">检票 / 演职 / 过机</text>
   <rect x="1080" y="96" width="200" height="40" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
   <text x="1180" y="121" text-anchor="middle" font-size="15" fill="#0F172A">记录与结算</text>
 
-  <line x1="150" y1="136" x2="150" y2="800" stroke="#CBD5E1" stroke-dasharray="4 6"/>
-  <line x1="400" y1="136" x2="400" y2="800" stroke="#CBD5E1" stroke-dasharray="4 6"/>
-  <line x1="650" y1="136" x2="650" y2="800" stroke="#CBD5E1" stroke-dasharray="4 6"/>
-  <line x1="910" y1="136" x2="910" y2="800" stroke="#CBD5E1" stroke-dasharray="4 6"/>
-  <line x1="1180" y1="136" x2="1180" y2="800" stroke="#CBD5E1" stroke-dasharray="4 6"/>
+  <line x1="150" y1="136" x2="150" y2="820" stroke="#CBD5E1" stroke-dasharray="4 6"/>
+  <line x1="400" y1="136" x2="400" y2="820" stroke="#CBD5E1" stroke-dasharray="4 6"/>
+  <line x1="650" y1="136" x2="650" y2="820" stroke="#CBD5E1" stroke-dasharray="4 6"/>
+  <line x1="910" y1="136" x2="910" y2="820" stroke="#CBD5E1" stroke-dasharray="4 6"/>
+  <line x1="1180" y1="136" x2="1180" y2="820" stroke="#CBD5E1" stroke-dasharray="4 6"/>
 
   <!-- 1 -->
   <path d="M150 196 H400" fill="none" stroke="#64748B" stroke-width="1.6" marker-end="url(#sar)"/>
-  <text x="275" y="188" text-anchor="middle" font-size="14" fill="#64748B">刷票码 / 身份证 / RFID</text>
+  <text x="275" y="188" text-anchor="middle" font-size="14" fill="#64748B">刷票码 / 身份证 / RFID / 临时二维码</text>
   <!-- 2 -->
   <path d="M400 262 H650" fill="none" stroke="#64748B" stroke-width="1.6" marker-end="url(#sar)"/>
-  <text x="525" y="254" text-anchor="middle" font-size="14" fill="#64748B">凭证 + 入口编号 + 登录账号</text>
+  <text x="525" y="254" text-anchor="middle" font-size="14" fill="#64748B">凭证 + 设备编号 + 登录账号</text>
   <!-- 3 -->
   <path d="M650 328 H910" fill="none" stroke="#64748B" stroke-width="1.6" marker-end="url(#sar)"/>
-  <text x="780" y="320" text-anchor="middle" font-size="14" fill="#64748B">查事项与入口规则</text>
+  <text x="780" y="320" text-anchor="middle" font-size="14" fill="#64748B">按设备定位所属规则（无 → 拒绝）</text>
   <!-- 4 -->
   <path d="M910 394 H650" fill="none" stroke="#64748B" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#sar)"/>
-  <text x="780" y="386" text-anchor="middle" font-size="14" fill="#64748B">返回策略 / 轮次 / 计次方式 / 账号范围</text>
+  <text x="780" y="386" text-anchor="middle" font-size="13" fill="#64748B">返回策略 / 次数 / 账号 / 公司 / 模式</text>
   <!-- 5 self 账号 -->
   <path d="M650 430 H720 V474 H650" fill="none" stroke="#64748B" stroke-width="1.6" marker-end="url(#sar)"/>
   <text x="734" y="446" font-size="14" fill="#64748B">校验检票账号（仅手机端）</text>
-  <text x="734" y="466" font-size="13" fill="#B54708">不限账号 → 通过；限定 → 须在名单内；限定 0 个 → 手机不可检</text>
+  <text x="734" y="466" font-size="13" fill="#B54708">未限定 → 通过；限定 → 须在名单内；限定 0 个 → 手机不可检</text>
   <!-- 6 self 时间窗 -->
   <path d="M650 500 H720 V544 H650" fill="none" stroke="#64748B" stroke-width="1.6" marker-end="url(#sar)"/>
   <text x="734" y="526" font-size="14" fill="#64748B">校验时间窗</text>
-  <!-- 7 self 票种与次数 -->
+  <text x="734" y="544" font-size="13" fill="#64748B">跟随演出（开始前 / 开始后分钟数）或自定义起止时间</text>
+  <!-- 7 self 身份分流 -->
   <path d="M650 570 H720 V614 H650" fill="none" stroke="#64748B" stroke-width="1.6" marker-end="url(#sar)"/>
-  <text x="734" y="586" font-size="14" fill="#64748B">校验票种与可检次数</text>
-  <text x="734" y="606" font-size="13" fill="#64748B">事项票种口径 · 入口票种口径 · 票种放行次数 · 入口可检总次数</text>
+  <text x="734" y="586" font-size="14" fill="#64748B">按规则类型判定身份</text>
+  <text x="734" y="606" font-size="13" fill="#64748B">检票：票种与次数；混合通道：按身份优先级裁决</text>
+  <text x="734" y="624" font-size="13" fill="#64748B">演职：可通行公司；过机：过机模式</text>
   <!-- 8 -->
   <path d="M650 658 H400" fill="none" stroke="#64748B" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#sar)"/>
   <text x="525" y="650" text-anchor="middle" font-size="14" fill="#64748B">放行 / 拒绝 + 原因</text>
   <!-- 9 -->
   <path d="M400 724 H1180" fill="none" stroke="#64748B" stroke-width="1.6" marker-end="url(#sar)"/>
-  <text x="790" y="716" text-anchor="middle" font-size="14" fill="#64748B">写入通过记录（场次、设备、入口、命中事项、操作账号、结果）</text>
+  <text x="790" y="716" text-anchor="middle" font-size="14" fill="#64748B">写入通过记录（设备、规则、身份、入口、场次、操作账号、结果）</text>
   <!-- 10 -->
   <path d="M650 790 H1180" fill="none" stroke="#16794C" stroke-width="2" marker-end="url(#sarB)"/>
   <text x="915" y="782" text-anchor="middle" font-size="14" fill="#16794C">仅票、且规则计入结算时生成结算号；一场只结算一次，复检与多入口重复刷不重复计费</text>
 
-  <text x="720" y="812" text-anchor="middle" font-size="14" fill="#64748B">入口设备与三方闸机不校验账号：账号只是手机端的登录人，不参与入口匹配</text>
-  <text x="720" y="842" text-anchor="middle" font-size="14" fill="#64748B">演职人员 / 普通过机不计次、不计费，只留通过记录，不生成结算号</text>
+  <text x="720" y="812" text-anchor="middle" font-size="14" fill="#64748B">入口设备与三方闸机不校验账号：账号只是手机端的登录人，不参与设备与规则的匹配</text>
+  <text x="720" y="840" text-anchor="middle" font-size="14" fill="#64748B">演职人员规则只认公司、过机规则只认过机模式，两条路径都不计次、不计费、不生成结算号</text>
+  <text x="720" y="866" text-anchor="middle" font-size="14" fill="#64748B">一台设备只会命中一条规则：换规则要在配置侧解绑后重新关联，运行时不做多规则叠加</text>
 </svg>
 </div>
 </body>

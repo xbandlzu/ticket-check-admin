@@ -4,99 +4,108 @@
 <meta charset="utf-8">
 <title>检票中台场景全景</title>
 <style>
-  :root{--bg:#FFFFFF;--surface:#F8FAFC;--surface-muted:#F1F5F9;--border:#E2E8F0;--text:#0F172A;--muted:#64748B;--brand:#16794C;--brand-soft:#E9F5EF;--radius:8px;--radius-card:12px;--text-caption:13px;--text-body:15px;--text-title:17px}
+  :root{--bg:#FFFFFF;--surface:#F8FAFC;--border:#E2E8F0;--muted:#64748B;--brand:#16794C;--brand-soft:#E9F5EF;--radius:8px;--radius-card:12px}
   *{box-sizing:border-box}
   html,body{margin:0;padding:0;background:#FFFFFF}
   body{font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif}
-  .page{width:1400px;padding:28px 32px;display:flex;flex-direction:column;gap:16px}
+  .page{width:1400px;padding:28px 32px;display:flex;flex-direction:column;gap:14px}
   .title{font-size:22px;font-weight:700;color:#0F172A}
   .sub{font-size:14px;color:#64748B;margin-top:6px}
-  .map{display:flex;flex-direction:column;gap:14px}
-  .lane{border:1px solid var(--border);background:var(--surface);border-radius:var(--radius-card);padding:16px}
+  .map{display:flex;flex-direction:column;gap:12px}
+  .lane{border:1px solid var(--border);background:var(--surface);border-radius:var(--radius-card);padding:14px 16px}
   .lane.main{border-color:var(--brand);background:var(--brand-soft)}
-  .head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-  .head b{font-size:var(--text-title)}
-  .head span{font-size:var(--text-caption);color:var(--muted)}
-  .flow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-  .node{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:9px 12px;display:flex;flex-direction:column;gap:2px}
-  .node b{font-size:var(--text-body);font-weight:600}
-  .node span{color:var(--muted);font-size:var(--text-caption)}
+  .head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:11px}
+  .head b{font-size:16px}
+  .head span{font-size:12.5px;color:var(--muted)}
+  .flow{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .node{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:7px 10px;display:flex;flex-direction:column;gap:2px}
+  .node b{font-size:14px;font-weight:600}
+  .node span{color:var(--muted);font-size:12.5px}
   .dec{border-style:dashed;border-color:var(--muted)}
   .dec b::before{content:"◇ ";color:var(--muted);font-weight:400}
   .yes{border-color:var(--brand)}
   .yes b{color:var(--brand)}
-  .ar{color:var(--muted);font-size:var(--text-caption)}
-  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-  .two .node{padding:7px 10px}
-  .two .node b{font-size:14px}
+  .ar{color:var(--muted);font-size:12.5px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .two .node{padding:6px 9px}
+  .two .node b{font-size:13.5px}
   .two .node span{font-size:12px}
-  .tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-  .tag{font-size:var(--text-caption);color:var(--muted);background:var(--bg);border:1px solid var(--border);border-radius:999px;padding:4px 12px}
+  .tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+  .tag{font-size:12.5px;color:var(--muted);background:var(--bg);border:1px solid var(--border);border-radius:999px;padding:3px 11px}
 </style>
 </head>
 <body>
 <div class="page">
   <div>
-    <div class="title">检票中台 · 场景全景（含三方闸机与旁路）</div>
-    <div class="sub">三条入场路径共用同一事件源；票路径计次并可产生结算，演职与普通过机不计次不计费；检票账号只在手机端校验</div>
+    <div class="title">检票中台 · 场景全景（设备 → 规则，含三方闸机）</div>
+    <div class="sub">设备只属于一条规则；规则类型决定判据：检票看票、演职看公司、过机看过机模式；票路径计次并可结算，演职与过机不计次不计费；检票账号只在手机端校验</div>
   </div>
   <div class="map">
     <section class="lane main">
       <div class="head"><b>票 / 观众路径</b><span>计次 · 可产生结算</span></div>
       <div class="flow">
-        <div class="node"><b>手机 / 闸机 / PDA</b><span>观众通道、混合通道</span></div><span class="ar">→</span>
+        <div class="node"><b>手机 / 闸机 / PDA</b><span>观众 · 混合通道</span></div><span class="ar">→</span>
         <div class="node"><b>凭证</b><span>票码 · 身份证</span></div><span class="ar">→</span>
-        <div class="node dec"><b>事项匹配</b><span>场次优先 → 项目级兜底</span></div><span class="ar">→</span>
-        <div class="node dec"><b>该入口有规则？</b><span>无 → 拒绝</span></div><span class="ar">→</span>
-        <div class="node dec"><b>票种口径 / 放行次数</b><span>事项与入口票种 · 票种次数 · 入口总次数</span></div><span class="ar">→</span>
-        <div class="node dec"><b>时间窗 / 次数</b><span>套票多场独立 · 超时超次 → 拒绝</span></div><span class="ar">→</span>
-        <div class="node yes"><b>放行 / 拒绝</b><span>回显拒绝原因</span></div><span class="ar">→</span>
+        <div class="node dec"><b>设备已绑规则？</b><span>无 → 拒绝</span></div><span class="ar">→</span>
+        <div class="node dec"><b>时间窗 / 校验强度</b><span>跟随演出或自定义</span></div><span class="ar">→</span>
+        <div class="node dec"><b>票种与次数</b><span>限定票种 · 总次数</span></div><span class="ar">→</span>
+        <div class="node dec"><b>混合通道？</b><span>按身份优先级</span></div><span class="ar">→</span>
+        <div class="node yes"><b>放行 / 拒绝</b><span>回显原因</span></div><span class="ar">→</span>
         <div class="node"><b>写记录 + 计次</b><span>按规则决定结算号</span></div>
       </div>
     </section>
 
     <section class="lane">
-      <div class="head"><b>检票账号与执行通道</b><span>账号只在策略里定义，只约束手机端</span></div>
+      <div class="head"><b>检票账号与执行通道</b><span>账号写在检票规则的「检票管理」里，只约束手机端</span></div>
       <div class="flow">
         <div class="node"><b>检票账号</b><span>机构账号 · 手机端登录人</span></div><span class="ar">→</span>
-        <div class="node"><b>策略 · 账号范围</b><span>被场次事项引用 = 场次维度；被项目级事项引用 = 项目维度</span></div><span class="ar">→</span>
-        <div class="node dec"><b>不限账号？</b><span>是 → 任何账号都能检</span></div><span class="ar">→</span>
-        <div class="node dec"><b>限定账号且在名单内？</b><span>否 → 拒绝</span></div><span class="ar">→</span>
-        <div class="node yes"><b>手机端可检</b><span>记录写入操作账号</span></div>
-        <div class="node"><b>入口设备 / 三方闸机</b><span>不校验账号，白名单外也能检</span></div>
+        <div class="node"><b>规则 · 关联账号</b><span>编辑规则时勾选</span></div><span class="ar">→</span>
+        <div class="node dec"><b>是手机端？</b><span>否 → 跳过账号校验</span></div><span class="ar">→</span>
+        <div class="node dec"><b>不限账号 或 在名单内？</b><span>否 → 拒绝</span></div><span class="ar">→</span>
+        <div class="node yes"><b>手机端可检</b><span>记录写入操作账号</span></div><span class="ar">→</span>
+        <div class="node"><b>入口设备 / 三方闸机</b><span>白名单外也能检</span></div>
       </div>
       <div class="tags">
-        <span class="tag">限定账号 0 个勾选：手机端谁都检不了，只能走入口设备</span>
-        <span class="tag">规则未指定策略 → 全局兜底，不判账号</span>
-        <span class="tag">同场次多入口共用一份账号池</span>
-        <span class="tag">账号与入口解耦，不参与入口匹配</span>
+        <span class="tag">一条规则限定 0 个账号：手机端谁都检不了，只能走入口设备</span>
+        <span class="tag">规则不限定账号：手机端任一账号都能检</span>
+        <span class="tag">同规则下多台设备共用一份账号池</span>
+        <span class="tag">账号不参与设备与规则的匹配</span>
       </div>
     </section>
 
     <div class="two">
       <section class="lane">
-        <div class="head"><b>演职人员路径</b><span>不计次 · 不计费</span></div>
+        <div class="head"><b>演职人员路径</b><span>演职人员规则承载 · 不计次不计费</span></div>
         <div class="flow">
           <div class="node"><b>演职通道</b><span>闸机 / PDA</span></div><span class="ar">→</span>
-          <div class="node"><b>身份证 / RFID</b><span>人证一致或仅验证</span></div><span class="ar">→</span>
-          <div class="node dec"><b>在有效期内？</b><span>过期 → 拒绝</span></div><span class="ar">→</span>
-          <div class="node"><b>放行</b><span>身份 = 演职人员；混通道冲突 → 待选择</span></div>
+          <div class="node"><b>身份证 / RFID / 二维码</b><span>人证一致或仅验证</span></div><span class="ar">→</span>
+          <div class="node dec"><b>有该公司的演职规则？</b><span>否 → 拒绝</span></div><span class="ar">→</span>
+          <div class="node yes"><b>放行</b><span>身份 = 演职人员</span></div>
+        </div>
+        <div class="tags">
+          <span class="tag">设备无演职规则 → 拒绝：设备未配置规则</span>
+          <span class="tag">证件过期 → 拒绝</span>
+          <span class="tag">混合通道设备只归检票规则，不在演职规则里选</span>
         </div>
       </section>
 
       <section class="lane">
-        <div class="head"><b>普通过机路径</b><span>只记通行</span></div>
+        <div class="head"><b>普通过机路径</b><span>过机规则承载 · 只记通行</span></div>
         <div class="flow">
           <div class="node"><b>过机通道</b><span>仅过机 PDA</span></div><span class="ar">→</span>
-          <div class="node"><b>身份证 / RFID / 票码</b><span>按过机规则核验</span></div><span class="ar">→</span>
-          <div class="node dec"><b>符合过机规则？</b><span>有效期外 → 拒绝</span></div><span class="ar">→</span>
-          <div class="node"><b>通过</b><span>身份 = 普通过机</span></div>
+          <div class="node dec"><b>过机规则的凭证与强度匹配？</b><span>否 → 拒绝</span></div><span class="ar">→</span>
+          <div class="node yes"><b>通过</b><span>身份 = 普通过机 · 不核销次数</span></div>
+        </div>
+        <div class="tags">
+          <span class="tag">设备无过机规则 → 拒绝</span>
+          <span class="tag">受理凭证多选，逐个定校验强度；其他证件只有仅验证</span>
+          <span class="tag">不在过机模式有效期 → 拒绝</span>
         </div>
       </section>
     </div>
 
     <section class="lane">
-      <div class="head"><b>三方闸机支路（凯斯）</b><span>离线可验，回传后统一计次与同步</span></div>
+      <div class="head"><b>三方闸机支路（凯斯）</b><span>设备同样归属一条规则；离线可验，回传后统一计次与同步</span></div>
       <div class="flow">
         <div class="node"><b>推送检票包</b><span>项目 + 场次 + 票张</span></div><span class="ar">→</span>
         <div class="node"><b>闸机离线验票</b><span>票码核销</span></div><span class="ar">→</span>
@@ -111,17 +120,17 @@
         <span class="tag">票面未处理场次禁检</span>
         <span class="tag">三方闸机不校验账号</span>
         <span class="tag">重复入场 / 复检轮次</span>
-        <span class="tag">双重身份待选择与人工改判</span>
+        <span class="tag">双重身份按身份优先级裁决与人工改判</span>
       </div>
     </section>
 
     <section class="lane">
       <div class="head"><b>数据回流</b><span>一个事件源，四张出口</span></div>
       <div class="flow">
-        <div class="node"><b>设备通过记录</b><span>一次刷证一条 · 含操作账号</span></div><span class="ar">→</span>
-        <div class="node"><b>检票过机明细</b><span>场次明细 / 整票视图（已验 x / y 场）· 入口 / 设备 / 次数</span></div>
-        <div class="node"><b>演职过机明细</b><span>核验规则</span></div>
-        <div class="node"><b>普通过机明细</b><span>只记通行</span></div>
+        <div class="node"><b>设备通过记录</b><span>一次一条 · 带规则号与账号</span></div><span class="ar">→</span>
+        <div class="node"><b>检票过机明细</b><span>场次明细 / 整票（已验 x / y 场）</span></div><span class="ar">→</span>
+        <div class="node"><b>演职过机明细</b><span>公司与核验强度</span></div><span class="ar">→</span>
+        <div class="node"><b>普通过机明细</b><span>只记通行</span></div><span class="ar">→</span>
         <div class="node"><b>检票统计 / 结算报表</b><span>按票 · 按场次</span></div>
       </div>
     </section>

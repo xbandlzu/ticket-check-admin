@@ -3,9 +3,6 @@
     <marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
       <path d="M1 1 L7 4 L1 7 Z" fill="#8F959E"/>
     </marker>
-    <marker id="ag" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
-      <path d="M1 1 L7 4 L1 7 Z" fill="#7A8699"/>
-    </marker>
   </defs>
 
   <rect x="0" y="0" width="2400" height="1920" fill="#FFFFFF"/>
@@ -14,7 +11,7 @@
   <rect x="40" y="60" width="2320" height="450" rx="16" fill="#FCFCFD" stroke="#E5E6EB"/>
   <rect x="64" y="88" width="6" height="26" rx="3" fill="#E9C46A"/>
   <text x="82" y="109" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="24" font-weight="700" fill="#1F2329">票 / 观众路径</text>
-  <text x="262" y="108" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="17" fill="#646A73">计次，可产生结算；场次优先、项目兜底、全局策略兜底；账号只在手机端校验</text>
+  <text x="262" y="108" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="17" fill="#646A73">设备 → 检票规则 → 策略 → 票种与次数 → 结算；账号只在手机端校验；一台设备只属于一条规则</text>
 
   <!-- 主干 -->
   <rect x="80" y="270" width="190" height="72" rx="10" fill="#FFF7E6" stroke="#E9C46A"/>
@@ -23,167 +20,160 @@
   <rect x="300" y="270" width="190" height="72" rx="10" fill="#FFF7E6" stroke="#E9C46A"/>
   <text x="395" y="314" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="19" fill="#1F2329">票码 / 身份证</text>
 
-  <path d="M520 306 L620 251 L720 306 L620 361 Z" fill="#FFFFFF" stroke="#E9C46A"/>
-  <text x="620" y="313" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="18" fill="#1F2329">场次有检票事项？</text>
+  <path d="M520 306 L620 251 L720 306 L620 361 Z" fill="#FFFFFF" stroke="#E9C46A" stroke-width="2"/>
+  <text x="620" y="313" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="18" fill="#1F2329">设备已绑检票规则？</text>
 
   <path d="M750 306 L850 251 L950 306 L850 361 Z" fill="#FFFFFF" stroke="#E9C46A"/>
-  <text x="850" y="313" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="18" fill="#1F2329">项目级事项兜底？</text>
+  <text x="850" y="313" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="18" fill="#1F2329">通道为混合？</text>
 
-  <path d="M980 306 L1080 251 L1180 306 L1080 361 Z" fill="#FFFFFF" stroke="#E9C46A" stroke-width="2"/>
-  <text x="1080" y="313" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="18" fill="#1F2329">该入口有规则？</text>
+  <path d="M980 306 L1080 251 L1180 306 L1080 361 Z" fill="#FFFFFF" stroke="#E9C46A"/>
+  <text x="1080" y="313" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="18" fill="#1F2329">在策略时间窗内？</text>
 
-  <path d="M1210 306 L1310 251 L1410 306 L1310 361 Z" fill="#FFFFFF" stroke="#E9C46A" stroke-width="2"/>
-  <text x="1310" y="313" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="18" fill="#1F2329">账号可检？</text>
+  <path d="M1210 306 L1310 251 L1410 306 L1310 361 Z" fill="#FFFFFF" stroke="#E9C46A"/>
+  <text x="1310" y="313" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="18" fill="#1F2329">票种与次数可检？</text>
 
-  <path d="M1440 306 L1540 251 L1640 306 L1540 361 Z" fill="#FFFFFF" stroke="#E9C46A" stroke-width="2"/>
-  <text x="1540" y="313" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="18" fill="#1F2329">票种与次数可检？</text>
+  <path d="M1440 306 L1540 251 L1640 306 L1540 361 Z" fill="#FFFFFF" stroke="#E9C46A"/>
+  <text x="1540" y="313" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="18" fill="#1F2329">账号可检？（仅手机端）</text>
 
-  <path d="M1670 306 L1770 251 L1870 306 L1770 361 Z" fill="#FFFFFF" stroke="#E9C46A"/>
-  <text x="1770" y="313" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="18" fill="#1F2329">时间窗与可检次数</text>
+  <rect x="1740" y="270" width="220" height="72" rx="10" fill="#FFF7E6" stroke="#E9C46A"/>
+  <text x="1850" y="302" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="19" fill="#1F2329">放行，写通过记录</text>
+  <text x="1850" y="326" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#646A73">记录带规则号</text>
 
-  <rect x="1900" y="270" width="190" height="72" rx="10" fill="#FFF7E6" stroke="#E9C46A"/>
-  <text x="1995" y="314" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="19" fill="#1F2329">放行，写通过记录</text>
-
-  <rect x="2120" y="270" width="190" height="72" rx="10" fill="#FFF7E6" stroke="#E9C46A"/>
-  <text x="2215" y="314" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="19" fill="#1F2329">计次，生成结算号</text>
+  <rect x="2010" y="270" width="230" height="72" rx="10" fill="#FFF7E6" stroke="#E9C46A"/>
+  <text x="2125" y="302" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="19" fill="#1F2329">计入结算 → 计次</text>
+  <text x="2125" y="326" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#646A73">一场只结算一次</text>
 
   <!-- 主干连线 -->
   <path d="M270 306 H298" fill="none" stroke="#8F959E" stroke-width="1.6" marker-end="url(#a)"/>
   <path d="M490 306 H518" fill="none" stroke="#8F959E" stroke-width="1.6" marker-end="url(#a)"/>
   <path d="M720 306 H748" fill="none" stroke="#8F959E" stroke-width="1.6" marker-end="url(#a)"/>
-  <text x="728" y="296" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#646A73">否</text>
+  <text x="728" y="296" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#646A73">是</text>
   <path d="M950 306 H978" fill="none" stroke="#8F959E" stroke-width="1.6" marker-end="url(#a)"/>
+  <text x="956" y="296" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#646A73">观众</text>
   <path d="M1180 306 H1208" fill="none" stroke="#8F959E" stroke-width="1.6" marker-end="url(#a)"/>
-  <text x="1186" y="296" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#646A73">有规则</text>
+  <text x="1186" y="296" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#646A73">是</text>
   <path d="M1410 306 H1438" fill="none" stroke="#8F959E" stroke-width="1.6" marker-end="url(#a)"/>
-  <text x="1416" y="296" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#646A73">是</text>
-  <path d="M1640 306 H1668" fill="none" stroke="#8F959E" stroke-width="1.6" marker-end="url(#a)"/>
-  <text x="1646" y="296" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#646A73">是</text>
-  <path d="M1870 306 H1898" fill="none" stroke="#8F959E" stroke-width="1.6" marker-end="url(#a)"/>
-  <text x="1876" y="296" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#646A73">通过</text>
-  <path d="M2090 306 H2118" fill="none" stroke="#8F959E" stroke-width="1.6" marker-end="url(#a)"/>
+  <text x="1416" y="296" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#646A73">可检</text>
+  <path d="M1640 306 H1738" fill="none" stroke="#8F959E" stroke-width="1.6" marker-end="url(#a)"/>
+  <text x="1660" y="296" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#646A73">通过</text>
+  <path d="M1960 306 H2008" fill="none" stroke="#8F959E" stroke-width="1.6" marker-end="url(#a)"/>
+  <text x="1970" y="296" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#646A73">是</text>
 
   <!-- 支路节点 -->
-  <rect x="510" y="140" width="220" height="64" rx="10" fill="#FFF7E6" stroke="#E9C46A"/>
-  <text x="620" y="180" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="19" fill="#1F2329">命中场次型事项</text>
-
   <rect x="740" y="140" width="220" height="64" rx="10" fill="#FFF7E6" stroke="#E9C46A"/>
-  <text x="850" y="180" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="19" fill="#1F2329">命中项目型事项</text>
+  <text x="850" y="178" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="17" fill="#1F2329">按身份优先级裁决</text>
+  <text x="850" y="198" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#646A73">票 与 演职人员 二选一</text>
 
-  <rect x="1200" y="140" width="220" height="64" rx="10" fill="#F2F3F5" stroke="#C9CDD4"/>
-  <text x="1310" y="180" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="18" fill="#646A73">拒绝：账号不可检</text>
+  <rect x="1470" y="140" width="290" height="64" rx="10" fill="#F2F3F5" stroke="#C9CDD4"/>
+  <text x="1615" y="178" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="17" fill="#646A73">入口设备 / 三方闸机</text>
+  <text x="1615" y="198" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#646A73">跳过账号校验，直接放行判定</text>
 
-  <rect x="740" y="400" width="220" height="64" rx="10" fill="#FFF7E6" stroke="#E9C46A"/>
-  <text x="850" y="440" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="17" fill="#1F2329">回落全局策略（不判账号）</text>
+  <rect x="510" y="400" width="220" height="64" rx="10" fill="#F2F3F5" stroke="#C9CDD4"/>
+  <text x="620" y="438" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="18" fill="#646A73">拒绝：设备无规则</text>
 
-  <rect x="1200" y="400" width="220" height="64" rx="10" fill="#F2F3F5" stroke="#C9CDD4"/>
-  <text x="1310" y="440" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="18" fill="#646A73">拒绝：入口未配置</text>
+  <rect x="980" y="400" width="220" height="64" rx="10" fill="#F2F3F5" stroke="#C9CDD4"/>
+  <text x="1090" y="438" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="18" fill="#646A73">拒绝：超时</text>
 
-  <rect x="1430" y="400" width="220" height="64" rx="10" fill="#F2F3F5" stroke="#C9CDD4"/>
-  <text x="1540" y="440" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="18" fill="#646A73">拒绝：票种不符或超次</text>
+  <rect x="1210" y="400" width="220" height="64" rx="10" fill="#F2F3F5" stroke="#C9CDD4"/>
+  <text x="1320" y="438" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="18" fill="#646A73">拒绝：票种不符或超次</text>
 
-  <rect x="1660" y="400" width="220" height="64" rx="10" fill="#F2F3F5" stroke="#C9CDD4"/>
-  <text x="1770" y="440" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="18" fill="#646A73">拒绝：超时或超次</text>
+  <rect x="1440" y="400" width="240" height="64" rx="10" fill="#F2F3F5" stroke="#C9CDD4"/>
+  <text x="1560" y="438" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="18" fill="#646A73">拒绝：账号不在名单</text>
 
   <!-- 支路连线 -->
-  <path d="M620 251 V206" fill="none" stroke="#8F959E" stroke-width="1.6" marker-end="url(#a)"/>
-  <text x="628" y="240" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#646A73">是</text>
-
   <path d="M850 251 V206" fill="none" stroke="#8F959E" stroke-width="1.6" marker-end="url(#a)"/>
-  <text x="858" y="240" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#646A73">是</text>
+  <text x="858" y="240" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#646A73">混合通道</text>
 
-  <path d="M850 361 V398" fill="none" stroke="#8F959E" stroke-width="1.6" marker-end="url(#a)"/>
-  <text x="858" y="388" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#646A73">否</text>
+  <path d="M960 172 H1080 V248" fill="none" stroke="#8F959E" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
 
-  <path d="M1310 251 V206" fill="none" stroke="#8F959E" stroke-width="1.6" marker-end="url(#a)"/>
-  <text x="1318" y="240" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#646A73">否</text>
+  <path d="M1540 251 V206" fill="none" stroke="#8F959E" stroke-width="1.6" marker-end="url(#a)"/>
+  <text x="1548" y="240" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#646A73">非手机端</text>
+
+  <path d="M620 361 V398" fill="none" stroke="#8F959E" stroke-width="1.6" marker-end="url(#a)"/>
+  <text x="628" y="388" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#646A73">否</text>
+
+  <path d="M1080 361 V398" fill="none" stroke="#8F959E" stroke-width="1.6" marker-end="url(#a)"/>
+  <text x="1088" y="388" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#646A73">否</text>
+
+  <path d="M1310 361 V398" fill="none" stroke="#8F959E" stroke-width="1.6" marker-end="url(#a)"/>
+  <text x="1318" y="388" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#646A73">否</text>
 
   <path d="M1540 361 V398" fill="none" stroke="#8F959E" stroke-width="1.6" marker-end="url(#a)"/>
   <text x="1548" y="388" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#646A73">否</text>
-
-  <path d="M620 140 V110 H1080 V248" fill="none" stroke="#8F959E" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
-
-  <path d="M850 204 V236 H964 V306 H978" fill="none" stroke="#8F959E" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
-
-  <path d="M850 400 V380 H1080 V363" fill="none" stroke="#8F959E" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
-
-  <path d="M1080 361 V430 H1198" fill="none" stroke="#8F959E" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
-  <text x="1092" y="380" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#646A73">无规则</text>
-
-  <path d="M1770 361 V398" fill="none" stroke="#8F959E" stroke-width="1.6" marker-end="url(#a)"/>
-  <text x="1782" y="388" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#646A73">超时或超次</text>
 
   <!-- ============ 泳道 2：演职人员 ============ -->
   <rect x="40" y="540" width="2320" height="340" rx="16" fill="#FCFCFD" stroke="#E5E6EB"/>
   <rect x="64" y="568" width="6" height="26" rx="3" fill="#B49BE6"/>
   <text x="82" y="589" font-family="Microsoft YaHei, sans-serif" font-size="24" font-weight="700" fill="#1F2329">演职人员路径</text>
-  <text x="262" y="588" font-family="Microsoft YaHei, sans-serif" font-size="17" fill="#646A73">按证件有效期与核验强度放行，不计次、不计费</text>
+  <text x="262" y="588" font-family="Microsoft YaHei, sans-serif" font-size="17" fill="#646A73">设备 → 演职人员规则（可通行公司）→ 证件有效期；不计次、不计费</text>
 
   <rect x="80" y="680" width="220" height="72" rx="10" fill="#F1EBFC" stroke="#B49BE6"/>
   <text x="190" y="724" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="19" fill="#1F2329">演职人员通道</text>
 
-  <rect x="340" y="680" width="220" height="72" rx="10" fill="#F1EBFC" stroke="#B49BE6"/>
-  <text x="450" y="724" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="19" fill="#1F2329">身份证 / RFID</text>
+  <rect x="340" y="680" width="240" height="72" rx="10" fill="#F1EBFC" stroke="#B49BE6"/>
+  <text x="460" y="724" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="19" fill="#1F2329">身份证 / RFID / 二维码</text>
 
-  <path d="M630 720 L750 665 L870 720 L750 775 Z" fill="#FFFFFF" stroke="#B49BE6"/>
-  <text x="750" y="727" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="18" fill="#1F2329">在证件有效期内？</text>
+  <path d="M620 720 L750 665 L880 720 L750 775 Z" fill="#FFFFFF" stroke="#B49BE6" stroke-width="2"/>
+  <text x="750" y="727" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="18" fill="#1F2329">设备已绑演职规则？</text>
 
-  <path d="M920 720 L1040 665 L1160 720 L1040 775 Z" fill="#FFFFFF" stroke="#B49BE6"/>
-  <text x="1040" y="727" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="18" fill="#1F2329">混通道身份冲突？</text>
+  <path d="M910 720 L1040 665 L1170 720 L1040 775 Z" fill="#FFFFFF" stroke="#B49BE6"/>
+  <text x="1040" y="727" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="18" fill="#1F2329">公司在规则内且在有效期？</text>
 
   <rect x="1210" y="684" width="220" height="72" rx="10" fill="#F1EBFC" stroke="#B49BE6"/>
-  <text x="1320" y="728" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="19" fill="#1F2329">放行</text>
+  <text x="1320" y="728" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="19" fill="#1F2329">放行，写记录</text>
 
-  <rect x="630" y="790" width="240" height="64" rx="10" fill="#F2F3F5" stroke="#C9CDD4"/>
-  <text x="750" y="830" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="18" fill="#646A73">拒绝：证件已过期</text>
+  <rect x="630" y="790" width="250" height="64" rx="10" fill="#F2F3F5" stroke="#C9CDD4"/>
+  <text x="755" y="830" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="18" fill="#646A73">拒绝：设备无演职规则</text>
 
-  <rect x="920" y="576" width="240" height="64" rx="10" fill="#F1EBFC" stroke="#B49BE6"/>
-  <text x="1040" y="616" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="18" fill="#1F2329">待选择，人工改判</text>
+  <rect x="920" y="790" width="250" height="64" rx="10" fill="#F2F3F5" stroke="#C9CDD4"/>
+  <text x="1045" y="830" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="18" fill="#646A73">拒绝：公司不符或已过期</text>
 
-  <path d="M300 720 H338" fill="none" stroke="#8F959E" stroke-width="1.6" marker-end="url(#a)"/>
-  <path d="M560 720 H628" fill="none" stroke="#8F959E" stroke-width="1.6" marker-end="url(#a)"/>
-  <path d="M870 720 H918" fill="none" stroke="#8F959E" stroke-width="1.6" marker-end="url(#a)"/>
-  <text x="884" y="710" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#646A73">是</text>
+  <path d="M320 720 H338" fill="none" stroke="#8F959E" stroke-width="1.6" marker-end="url(#a)"/>
+  <path d="M580 720 H618" fill="none" stroke="#8F959E" stroke-width="1.6" marker-end="url(#a)"/>
+  <path d="M880 720 H908" fill="none" stroke="#8F959E" stroke-width="1.6" marker-end="url(#a)"/>
+  <text x="888" y="710" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#646A73">是</text>
+  <path d="M1170 720 H1208" fill="none" stroke="#8F959E" stroke-width="1.6" marker-end="url(#a)"/>
+  <text x="1176" y="710" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#646A73">是</text>
   <path d="M750 775 V788" fill="none" stroke="#8F959E" stroke-width="1.6" marker-end="url(#a)"/>
   <text x="758" y="800" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#646A73">否</text>
-  <path d="M1040 665 V642" fill="none" stroke="#8F959E" stroke-width="1.6" marker-end="url(#a)"/>
-  <text x="1048" y="656" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#646A73">是</text>
-  <path d="M1160 720 H1208" fill="none" stroke="#8F959E" stroke-width="1.6" marker-end="url(#a)"/>
-  <text x="1166" y="710" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#646A73">否</text>
+  <path d="M1040 775 V788" fill="none" stroke="#8F959E" stroke-width="1.6" marker-end="url(#a)"/>
+  <text x="1048" y="800" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#646A73">否</text>
 
   <!-- ============ 泳道 3：普通过机 ============ -->
   <rect x="40" y="910" width="2320" height="330" rx="16" fill="#FCFCFD" stroke="#E5E6EB"/>
   <rect x="64" y="938" width="6" height="26" rx="3" fill="#86CBAA"/>
   <text x="82" y="959" font-family="Microsoft YaHei, sans-serif" font-size="24" font-weight="700" fill="#1F2329">普通过机路径</text>
-  <text x="262" y="958" font-family="Microsoft YaHei, sans-serif" font-size="17" fill="#646A73">仅过机通道可用，只记通行，不核销次数、不产生结算号</text>
+  <text x="262" y="958" font-family="Microsoft YaHei, sans-serif" font-size="17" fill="#646A73">设备 → 过机规则（过机模式：受理凭证 + 逐个校验强度 + 有效期）；只记通行，不核销次数、不产生结算号</text>
 
   <rect x="80" y="1050" width="220" height="72" rx="10" fill="#E6F6EE" stroke="#86CBAA"/>
   <text x="190" y="1094" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="19" fill="#1F2329">过机通道 PDA</text>
 
-  <rect x="340" y="1050" width="240" height="72" rx="10" fill="#E6F6EE" stroke="#86CBAA"/>
-  <text x="460" y="1094" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="19" fill="#1F2329">身份证 / RFID / 票码</text>
+  <rect x="340" y="1050" width="260" height="72" rx="10" fill="#E6F6EE" stroke="#86CBAA"/>
+  <text x="470" y="1084" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="17" fill="#1F2329">按过机模式受理凭证</text>
+  <text x="470" y="1106" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#646A73">身份证 / 票码 / RFID / 二维码 / 其他</text>
 
-  <path d="M630 1086 L750 1031 L870 1086 L750 1141 Z" fill="#FFFFFF" stroke="#86CBAA"/>
-  <text x="750" y="1093" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="18" fill="#1F2329">符合过机规则？</text>
+  <path d="M640 1086 L760 1031 L880 1086 L760 1141 Z" fill="#FFFFFF" stroke="#86CBAA" stroke-width="2"/>
+  <text x="760" y="1083" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="18" fill="#1F2329">设备已绑过机规则？</text>
+  <text x="760" y="1103" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#646A73">且凭证与校验强度匹配</text>
 
   <rect x="920" y="1050" width="240" height="72" rx="10" fill="#E6F6EE" stroke="#86CBAA"/>
   <text x="1040" y="1094" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="19" fill="#1F2329">通过，不核销次数</text>
 
-  <rect x="630" y="1155" width="240" height="64" rx="10" fill="#F2F3F5" stroke="#C9CDD4"/>
-  <text x="750" y="1195" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="18" fill="#646A73">拒绝：不在规则有效期</text>
+  <rect x="650" y="1155" width="240" height="64" rx="10" fill="#F2F3F5" stroke="#C9CDD4"/>
+  <text x="770" y="1195" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="18" fill="#646A73">拒绝：无过机规则或凭证不符</text>
 
   <path d="M300 1086 H338" fill="none" stroke="#8F959E" stroke-width="1.6" marker-end="url(#a)"/>
-  <path d="M580 1086 H628" fill="none" stroke="#8F959E" stroke-width="1.6" marker-end="url(#a)"/>
-  <path d="M870 1086 H918" fill="none" stroke="#8F959E" stroke-width="1.6" marker-end="url(#a)"/>
-  <text x="884" y="1076" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#646A73">是</text>
-  <path d="M750 1141 V1153" fill="none" stroke="#8F959E" stroke-width="1.6" marker-end="url(#a)"/>
-  <text x="758" y="1168" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#646A73">否</text>
+  <path d="M600 1086 H638" fill="none" stroke="#8F959E" stroke-width="1.6" marker-end="url(#a)"/>
+  <path d="M880 1086 H918" fill="none" stroke="#8F959E" stroke-width="1.6" marker-end="url(#a)"/>
+  <text x="888" y="1076" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#646A73">是</text>
+  <path d="M760 1141 V1153" fill="none" stroke="#8F959E" stroke-width="1.6" marker-end="url(#a)"/>
+  <text x="768" y="1168" font-family="Microsoft YaHei, sans-serif" font-size="15" fill="#646A73">否</text>
 
   <!-- ============ 泳道 4：三方闸机 ============ -->
   <rect x="40" y="1270" width="2320" height="330" rx="16" fill="#FCFCFD" stroke="#E5E6EB"/>
   <rect x="64" y="1298" width="6" height="26" rx="3" fill="#E6A2B8"/>
   <text x="82" y="1319" font-family="Microsoft YaHei, sans-serif" font-size="24" font-weight="700" fill="#1F2329">三方闸机 · 凯斯</text>
-  <text x="290" y="1318" font-family="Microsoft YaHei, sans-serif" font-size="17" fill="#646A73">推送检票包后闸机可离线验票，回传写入同一事件源</text>
+  <text x="290" y="1318" font-family="Microsoft YaHei, sans-serif" font-size="17" fill="#646A73">设备同样归属一条检票规则；推送检票包后闸机可离线验票，回传写入同一事件源</text>
 
   <rect x="80" y="1410" width="240" height="72" rx="10" fill="#FDEBF1" stroke="#E6A2B8"/>
   <text x="100" y="1443" font-family="Microsoft YaHei, sans-serif" font-size="17" fill="#1F2329">推送检票包</text>
@@ -216,10 +206,11 @@
   <rect x="40" y="1620" width="2320" height="260" rx="16" fill="#FCFCFD" stroke="#E5E6EB"/>
   <rect x="64" y="1648" width="6" height="26" rx="3" fill="#A6C0E8"/>
   <text x="82" y="1669" font-family="Microsoft YaHei, sans-serif" font-size="24" font-weight="700" fill="#1F2329">数据回流</text>
-  <text x="202" y="1668" font-family="Microsoft YaHei, sans-serif" font-size="17" fill="#646A73">票、演职、过机、三方回传都写入同一事件源，手机端记录带操作账号；结算只统计「身份 = 票」且规则勾选计入结算的记录</text>
+  <text x="202" y="1668" font-family="Microsoft YaHei, sans-serif" font-size="17" fill="#646A73">票、演职、过机、三方回传都写入同一事件源，记录带规则号与操作账号；结算只统计「身份 = 票」且规则勾选计入结算的记录</text>
 
   <rect x="80" y="1710" width="240" height="72" rx="10" fill="#ECF3FE" stroke="#A6C0E8"/>
-  <text x="200" y="1754" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="19" fill="#1F2329">设备通过记录</text>
+  <text x="200" y="1744" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="19" fill="#1F2329">设备通过记录</text>
+  <text x="200" y="1766" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="14" fill="#646A73">设备号 · 规则号</text>
 
   <rect x="420" y="1700" width="400" height="42" rx="8" fill="#ECF3FE" stroke="#A6C0E8"/>
   <text x="440" y="1727" font-family="Microsoft YaHei, sans-serif" font-size="17" fill="#1F2329">检票过机明细（整票视图：已验 x / y 场）</text>

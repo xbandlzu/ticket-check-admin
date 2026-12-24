@@ -23,33 +23,34 @@
   .node.key{border-color:var(--brand)}
   .node.key span{color:var(--brand)}
   .down{align-self:center;color:var(--muted);font-size:14px;line-height:1}
+  .note{font-size:13px;color:var(--muted);line-height:1.9}
 </style>
 </head>
 <body>
 <div class="page">
   <div>
     <div class="title">检票中台 · 分层架构</div>
-    <div class="sub">配置层只有一个写入口；刷证即落记录，票级明细由记录聚合；账号校验只发生在手机端</div>
+    <div class="sub">配置层只有一个写入口：三条规则；设备不自己存规则，一律由规则反向关联，且一台设备只能被一条规则选中</div>
   </div>
 
   <section class="layer">
     <div class="layer-head"><b>接入与基础数据</b><span class="cap">票务 / 活动系统推送，本地不人工新增项目与场次</span></div>
     <div class="row">
       <div class="node"><b>项目 · 场次 · 票种</b><span>接入机构推送，按场次处理</span></div>
-      <div class="node"><b>入口管理</b><span>入口绑定设备，决定可用闸机</span></div>
-      <div class="node"><b>设备管理</b><span>自有 PDA / 三方闸机 / 版本</span></div>
-      <div class="node"><b>人员与过机</b><span>演职档案 · 普通过机规则</span></div>
+      <div class="node"><b>设备管理</b><span>PDA / 三方闸机 · 连接类型（仅验票 / 仅演职 / 验票+演职 / 仅过机）· 版本</span></div>
+      <div class="node"><b>人员档案</b><span>演职人员 · 公司归属 · 身份识别（RFID / 身份证 / 临时二维码）</span></div>
+      <div class="node"><b>过机模式</b><span>受理凭证 · 每证校验强度 · 有效期</span></div>
       <div class="node"><b>检票账号</b><span>机构账号 · 手机端登录人，只读</span></div>
     </div>
   </section>
   <div class="down">↓</div>
 
   <section class="layer focus">
-    <div class="layer-head"><b>检票配置</b><span class="cap">唯一写入口：编辑检票事项</span></div>
+    <div class="layer-head"><b>规则（唯一写入口）</b><span class="cap">入口与策略不再单独建列表，都是检票规则内部的字段；规则关联设备，设备被选后独占</span></div>
     <div class="row">
-      <div class="node"><b>检票事项</b><span>关联项目 / 场次 / 人员 / 过机 · 票种口径与放行次数</span></div>
-      <div class="node key"><b>入口规则</b><span>入口 + 轮次 + 策略 + 该入口可检总次数 + 计次方式 + 计入结算</span></div>
-      <div class="node"><b>策略</b><span>个性化模板 + 账号范围（不限 / 限定），规则未指定回落全局</span></div>
+      <div class="node key"><b>检票规则</b><span>基本信息（项目 / 场次）· 入口管理（名称 · 通道类型 · 身份优先）· 策略管理（时间方式 · 校验强度 · 未绑定处理 · 命中优先级）· 票种与计次 · 检票管理（关联账号 · 关联设备）</span></div>
+      <div class="node"><b>演职人员规则</b><span>可通行公司（可多选）· 关联多台演职人员设备</span></div>
+      <div class="node"><b>过机规则</b><span>过机模式（受理凭证 · 校验强度 · 有效期）· 关联多台过机设备</span></div>
     </div>
   </section>
   <div class="down">↓</div>
@@ -57,13 +58,19 @@
   <section class="layer">
     <div class="layer-head"><b>执行与数据</b><span class="cap">三方闸机与自有设备走同一条记录链</span></div>
     <div class="row">
-      <div class="node"><b>手机端检票</b><span>策略不限账号，或账号在限定名单内</span></div>
+      <div class="node"><b>手机端检票</b><span>规则未限定账号，或账号在限定名单内</span></div>
+      <div class="node"><b>自有设备检票</b><span>闸机 / PDA 按所属规则判定，不校验账号</span></div>
       <div class="node"><b>三方闸机检票</b><span>凯斯检票包：项目 + 场次 + 票张</span></div>
       <div class="node"><b>闸机回传</b><span>按票码写通过记录</span></div>
-      <div class="node"><b>设备通过记录</b><span>一次刷证一条</span></div>
-      <div class="node"><b>过机明细 · 报表</b><span>场次明细 / 整票视角（已验 x / y 场）· 检票时间 / 次数 / 结算</span></div>
+      <div class="node"><b>设备通过记录</b><span>一次刷证一条 · 带规则号与操作账号</span></div>
+      <div class="node"><b>过机明细 · 报表</b><span>场次明细 / 整票视角（已验 x / y 场）· 时间 / 次数 / 结算</span></div>
     </div>
   </section>
+
+  <div class="note">
+    通道类型与设备连接类型必须匹配：观众通道只选仅验票设备；演职人员通道只选仅演职人员设备；混合通道只选「验票 + 演职人员」设备；过机通道只选仅过机设备。<br>
+    混合通道不拆成两条规则：检票规则内部同时配票侧（入口、策略、票种次数、账号）与演职侧（可通行公司），由规则内的身份优先级裁决。
+  </div>
 </div>
 </body>
 </html>

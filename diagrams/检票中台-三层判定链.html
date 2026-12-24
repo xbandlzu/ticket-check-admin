@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>检票三层判定链</title>
+<title>检票判定链</title>
 <style>
   html,body{margin:0;padding:0;background:#FFFFFF}
   body{font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;color:#0F172A}
@@ -14,68 +14,84 @@
 </head>
 <body>
 <div class="page">
-  <div class="title">检票中台 · 三层判定链（七步执行）</div>
-  <div class="sub">七步与刷证模拟一致；三层收敛：事项 → 入口规则 → 策略，规则不叠加，只执行命中的那一个事项；账号只在手机端校验，入口设备不受账号限制；第 7 步一场只结算一次，复检与多入口重复刷不重复计费</div>
-<svg viewBox="0 0 920 318" xmlns="http://www.w3.org/2000/svg">
+  <div class="title">检票中台 · 判定链（设备 → 规则 → 策略）</div>
+  <div class="sub">设备创建后按类型绑定一条规则，规则独占不叠加；入口与策略是检票规则内部的字段；账号只在手机端校验；一场只结算一次</div>
+<svg viewBox="0 0 1066 300" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
       <path d="M1 1 L7 4 L1 7 Z" fill="#64748B"/>
     </marker>
   </defs>
 
-  <!-- 第一行 -->
-  <rect x="25" y="56" width="200" height="60" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
-  <circle cx="46" cy="76" r="11" fill="#16794C"/>
-  <text x="46" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">1</text>
-  <text x="125" y="80" text-anchor="middle" font-size="14" font-weight="600" fill="#0F172A">身份判定</text>
-  <text x="125" y="100" text-anchor="middle" font-size="12" fill="#64748B">票码 · 身份证 · RFID</text>
+  <!-- 第 1 步 -->
+  <rect x="16" y="52" width="170" height="78" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <circle cx="38" cy="76" r="11" fill="#16794C"/>
+  <text x="38" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">1</text>
+  <text x="101" y="80" text-anchor="middle" font-size="14" font-weight="600" fill="#0F172A">身份判定</text>
+  <text x="101" y="102" text-anchor="middle" font-size="12" fill="#64748B">票码 · 身份证 · RFID</text>
+  <text x="101" y="120" text-anchor="middle" font-size="12" fill="#64748B">· 临时二维码</text>
 
-  <rect x="245" y="56" width="200" height="60" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
-  <circle cx="266" cy="76" r="11" fill="#16794C"/>
-  <text x="266" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">2</text>
-  <text x="345" y="80" text-anchor="middle" font-size="14" font-weight="600" fill="#0F172A">事项匹配</text>
-  <text x="345" y="100" text-anchor="middle" font-size="12" fill="#64748B">场次优先 → 项目兜底</text>
+  <!-- 第 2 步 -->
+  <rect x="232" y="52" width="170" height="78" rx="8" fill="#FFFFFF" stroke="#16794C"/>
+  <circle cx="254" cy="76" r="11" fill="#16794C"/>
+  <text x="254" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">2</text>
+  <text x="317" y="80" text-anchor="middle" font-size="14" font-weight="600" fill="#0F172A">设备 → 规则</text>
+  <text x="317" y="102" text-anchor="middle" font-size="12" fill="#64748B">一设备一规则，独占</text>
+  <text x="317" y="120" text-anchor="middle" font-size="12" fill="#B54708">无规则 → 拒绝</text>
 
-  <rect x="465" y="56" width="200" height="60" rx="8" fill="#E9F5EF" stroke="#16794C" stroke-width="1.5"/>
-  <circle cx="486" cy="76" r="11" fill="#16794C"/>
-  <text x="486" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">3</text>
-  <text x="565" y="80" text-anchor="middle" font-size="14" font-weight="600" fill="#0F172A">入口规则</text>
-  <text x="565" y="100" text-anchor="middle" font-size="12" fill="#16794C">无规则 → 直接拒绝</text>
+  <!-- 第 3 步 -->
+  <rect x="448" y="52" width="170" height="78" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <circle cx="470" cy="76" r="11" fill="#16794C"/>
+  <text x="470" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">3</text>
+  <text x="533" y="80" text-anchor="middle" font-size="14" font-weight="600" fill="#0F172A">规则分流</text>
+  <text x="533" y="102" text-anchor="middle" font-size="12" fill="#64748B">检票 · 演职 · 过机</text>
+  <text x="533" y="120" text-anchor="middle" font-size="12" fill="#64748B">按规则类型走不同判据</text>
 
-  <rect x="685" y="56" width="200" height="60" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
-  <circle cx="706" cy="76" r="11" fill="#16794C"/>
-  <text x="706" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">4</text>
-  <text x="785" y="80" text-anchor="middle" font-size="14" font-weight="600" fill="#0F172A">策略解析</text>
-  <text x="785" y="100" text-anchor="middle" font-size="12" fill="#64748B">规则指定 → 全局兜底</text>
+  <!-- 第 4 步 -->
+  <rect x="664" y="52" width="170" height="78" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <circle cx="686" cy="76" r="11" fill="#16794C"/>
+  <text x="686" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">4</text>
+  <text x="749" y="80" text-anchor="middle" font-size="14" font-weight="600" fill="#0F172A">时间窗 · 账号</text>
+  <text x="749" y="102" text-anchor="middle" font-size="12" fill="#64748B">跟随演出 / 自定义</text>
+  <text x="749" y="120" text-anchor="middle" font-size="12" fill="#64748B">账号仅手机端</text>
 
-  <!-- 第二行 -->
-  <rect x="135" y="192" width="200" height="60" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
-  <circle cx="156" cy="212" r="11" fill="#16794C"/>
-  <text x="156" y="216" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">5</text>
-  <text x="235" y="216" text-anchor="middle" font-size="14" font-weight="600" fill="#0F172A">账号校验</text>
-  <text x="235" y="236" text-anchor="middle" font-size="12" fill="#64748B">仅手机端 · 设备不判</text>
+  <!-- 第 5 步 -->
+  <rect x="880" y="52" width="170" height="78" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <circle cx="902" cy="76" r="11" fill="#16794C"/>
+  <text x="902" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">5</text>
+  <text x="965" y="80" text-anchor="middle" font-size="14" font-weight="600" fill="#0F172A">次数与结算</text>
+  <text x="965" y="102" text-anchor="middle" font-size="12" fill="#64748B">票种次数 · 计次方式</text>
+  <text x="965" y="120" text-anchor="middle" font-size="12" fill="#64748B">一场只结算一次</text>
 
-  <rect x="355" y="192" width="200" height="60" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
-  <circle cx="376" cy="212" r="11" fill="#16794C"/>
-  <text x="376" y="216" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">6</text>
-  <text x="455" y="216" text-anchor="middle" font-size="14" font-weight="600" fill="#0F172A">时间窗校验</text>
-  <text x="455" y="236" text-anchor="middle" font-size="12" fill="#64748B">开演前 / 后的可检窗口</text>
+  <path d="M186 91 H226" fill="none" stroke="#64748B" stroke-width="1.6" marker-end="url(#ar)"/>
+  <path d="M402 91 H442" fill="none" stroke="#64748B" stroke-width="1.6" marker-end="url(#ar)"/>
+  <path d="M618 91 H658" fill="none" stroke="#64748B" stroke-width="1.6" marker-end="url(#ar)"/>
+  <path d="M834 91 H874" fill="none" stroke="#64748B" stroke-width="1.6" marker-end="url(#ar)"/>
 
-  <rect x="575" y="192" width="320" height="60" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
-  <circle cx="596" cy="212" r="11" fill="#16794C"/>
-  <text x="596" y="216" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">7</text>
-  <text x="735" y="216" text-anchor="middle" font-size="14" font-weight="600" fill="#0F172A">票种与次数结算</text>
-  <text x="735" y="236" text-anchor="middle" font-size="12" fill="#64748B">事项票种 · 入口票种 · 放行次数 · 可检总次数</text>
+  <!-- 规则类型展开 -->
+  <path d="M533 130 V150" fill="none" stroke="#94A3B8" stroke-width="1.4"/>
+  <path d="M181 150 H885" fill="none" stroke="#94A3B8" stroke-width="1.4"/>
+  <path d="M181 150 V172" fill="none" stroke="#94A3B8" stroke-width="1.4" marker-end="url(#ar)"/>
+  <path d="M533 150 V172" fill="none" stroke="#94A3B8" stroke-width="1.4" marker-end="url(#ar)"/>
+  <path d="M885 150 V172" fill="none" stroke="#94A3B8" stroke-width="1.4" marker-end="url(#ar)"/>
 
-  <path d="M225 86 H245" fill="none" stroke="#64748B" stroke-width="1.3" marker-end="url(#ar)"/>
-  <path d="M445 86 H465" fill="none" stroke="#64748B" stroke-width="1.3" marker-end="url(#ar)"/>
-  <path d="M665 86 H685" fill="none" stroke="#64748B" stroke-width="1.3" marker-end="url(#ar)"/>
-  <path d="M785 116 V154 H235 V192" fill="none" stroke="#64748B" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#ar)"/>
-  <path d="M335 222 H355" fill="none" stroke="#64748B" stroke-width="1.3" marker-end="url(#ar)"/>
-  <path d="M555 222 H575" fill="none" stroke="#64748B" stroke-width="1.3" marker-end="url(#ar)"/>
+  <rect x="16" y="176" width="330" height="66" rx="8" fill="#E9F5EF" stroke="#16794C"/>
+  <text x="34" y="200" font-size="14" font-weight="600" fill="#0F172A">检票规则（票侧）</text>
+  <text x="34" y="220" font-size="12" fill="#16794C">入口（名称 · 通道类型 · 身份优先）· 策略（时间 · 强度）</text>
+  <text x="34" y="236" font-size="12" fill="#16794C">票种与计次 · 检票管理（账号 · 设备）</text>
 
-  <text x="460" y="278" text-anchor="middle" font-size="12" fill="#64748B">1–2 命中事项，3 收敛入口规则，4–5 解析策略与账号，6–7 校验时间窗与票种次数并结算</text>
-  <text x="460" y="296" text-anchor="middle" font-size="12" fill="#B54708">策略限定账号却 0 个勾选：手机端谁都检不了，只能走入口设备</text>
+  <rect x="368" y="176" width="330" height="66" rx="8" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="386" y="200" font-size="14" font-weight="600" fill="#0F172A">演职人员规则</text>
+  <text x="386" y="220" font-size="12" fill="#64748B">可通行公司（可多选）→ 关联多台设备</text>
+  <text x="386" y="236" font-size="12" fill="#64748B">只认人，不看票、不计次</text>
+
+  <rect x="720" y="176" width="330" height="66" rx="8" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="738" y="200" font-size="14" font-weight="600" fill="#0F172A">过机规则</text>
+  <text x="738" y="220" font-size="12" fill="#64748B">过机模式（受理凭证 · 逐个校验强度 · 有效期）</text>
+  <text x="738" y="236" font-size="12" fill="#64748B">→ 关联多台设备，只记通行</text>
+
+  <text x="16" y="272" font-size="13" fill="#64748B">设备与通道按连接类型匹配：仅验票 → 观众通道；仅演职人员 → 演职人员通道；验票 + 演职人员 → 混合通道；仅过机 → 过机通道。设备被一条规则选中后，其他规则不可再选它。</text>
+  <text x="16" y="292" font-size="13" fill="#64748B">混合通道由检票规则内部同时承载票侧与演职侧（可通行公司），不必给一台设备配两条规则；账号只在手机端校验，入口设备与三方闸机不校验。</text>
 </svg>
 </div>
 </body>
